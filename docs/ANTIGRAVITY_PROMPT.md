@@ -35,32 +35,36 @@ public/                favicon.svg, og-image.png, robots.txt, sitemap.xml, _head
 ```
 
 ## Page structure
-**Home:** Hero → Selected work (#work) → Experience (#experience) → Skills (#skills) → About + Education (#about) → Contact (#contact) → Footer.
-- Hero: status pill (degree · VIT), name as H1, four-part role line in mono/accent, a 2–3 line lede naming the three projects, CTAs: "View selected work" (primary), résumé (download if `site.resume` set, otherwise mailto "Request résumé"), GitHub. Meta row: location, focus, graduating year.
-- Work: ordered list of three full-width project cards. Each: index + kind (eyebrow), name (links to case study; whole card is clickable via a stretched pseudo-element), tagline, up to 3 metric tiles, up to 7 stack chips, external links (which sit above the stretched link).
-- Experience: timeline rows — left column type + period, right column role, org, summary, bullets, chips.
-- Skills: bordered grid of groups, each a mono-uppercase accent heading + chips.
-- About: prose (first paragraph larger) + side panel with education and focus bullets.
-- Contact: heading, short pitch, list of contact links, and the form.
+**Header:** brand (italic serif "S" mark + name). Nav order: **Résumé** (primary pink button, first) · Experience · Contact. A pink underline slides under the section in view (`useActiveSection`). No Work, Skills or About nav items.
 
-**Case study (`/projects/:slug`):** back link → eyebrow, H1, tagline, summary, facts (Role, Links) → sections in a 200px label column + content column: Results (metric tiles + metricsNote), Problem, What I built, My contribution, Architecture (pill flow + step list), Key decisions, Outcomes, Figures, Stack → previous/next project nav.
+**Home:** Hero → Selected work (#work) → Experience (#experience) → Practice (#practice: LeetCode card + toolkit + education) → Contact (#contact) → Footer.
+- Hero: role pill; H1 "Safalya / *Chennuru.*" (second line in Instrument Serif italic, pink) with a masked line-up reveal; lede; actions: View résumé (primary), Explore work (secondary), Get in touch (text link with arrow). Right column: "~/safalya" at-a-glance panel (studying, building, interests, founded).
+- Work: featured first card spans the full width (pipeline schematic + real prediction image); the other two sit side by side. Each card has a pipeline visual drawn from the project's real `architecture` steps, kind, index, title, tagline, 2–3 real metrics, stack chips, "Read case study →", and external links. The whole card links to the case study.
+- Experience: vertical timeline. A pink rail draws in on scroll, nodes fill on hover, and each role card shows a type badge and period.
+- Practice: `LeetCodeCard` (configured from `site.leetcode`; shows "—" and a "Profile integration coming soon" overlay on an empty heatmap until real data exists) + Toolkit panel + education.
+- Contact: large heading with serif accent, the email as a primary link, `SocialLinks` (null hrefs render as non-clickable "Coming soon"), and the existing form.
+
+**Case study (`/projects/:slug`):** same hero treatment, then Results, Problem, What I built, My contribution, Architecture, Key decisions, Outcomes, Figures and Stack, with previous/next cards at the end.
 
 ## Design system
-- Dark only. Tokens: `--bg #0b0c0e`, `--bg-raised #111317`, `--bg-hover #16191e`, `--line #22262d`, `--line-strong #323844`, `--text #ecebe8`, `--text-2 #a4a8b0`, `--text-3 #8a8f99`, `--accent #e8b86d` (single warm accent — no gradients, no glassmorphism beyond the header blur).
-- Type: Inter Variable for text; JetBrains Mono for eyebrows, chips, metadata. H1 `clamp(2.5rem, 7vw, 5.25rem)`, tight tracking (−0.045em). Section H2 `clamp(1.75rem, 4vw, 2.5rem)`. Body 16px / 1.65.
-- Layout: max width 1120px, gutter `clamp(16px, 4vw, 40px)`, sections separated by 1px hairlines, radius 14px for cards, 10px for inputs/buttons.
-- Surfaces: hairline borders over shadows. Metric tiles and the skills grid use the 1px-gap-on-line-colour technique for internal dividers.
-- Hero background: faint dot grid masked with a radial fade. Nothing else decorative.
+- One signature accent: pink `--pink #f28ab2` (hover `--pink-hi #f7a6c6`, text-on-pink `--pink-ink #1d0a13`). Never introduce a second accent colour.
+- Neutrals: `--bg #0d0b10`, `--bg-2 #151119`, `--card #1b1620`, `--card-hover #211a27`; text `#f7f3f6` / `#aaa1ad` / `#8e8592`; lines are translucent warm white (8% / 14% / 22%).
+- Type: Inter Variable (UI/body), Instrument Serif italic (accent words only, always pink), JetBrains Mono (eyebrows, chips, metadata). All self-hosted via Fontsource.
+- Spacing: 4px scale `--s-1`…`--s-10`. Radii: 8 / 12 / 18px. Max width 1160px.
+- Buttons: `.btn-primary` (pink fill, glow on hover), `.btn-secondary` (hairline, pink tint on hover), `.link-arrow` (underline grows, arrow nudges), `.icon-btn`. Every button has hover (−1px lift), active (scale .98), focus-visible (2px pink outline) and disabled states.
+
+## Motion system (all in CSS custom properties)
+- Durations: `--dur-1` 140ms (press), `--dur-2` 240ms (hover), `--dur-3` 420ms (menus, indicators, card lift), `--dur-4` 760ms (entrances).
+- Easing: `--ease-out cubic-bezier(.22,1,.36,1)` by default; `--ease-in-out` for things that travel and stop (menu clip, timeline rail).
+- Stagger: `--stagger` 70ms via `--i` on siblings. Entrance travel: `--rise` 18px.
+- Scroll reveals use one shared IntersectionObserver (`useReveal`). Content is hidden only when `html.js` is set, so nothing is lost without JS.
+- `prefers-reduced-motion`: all movement removed, all state changes kept.
+- Do not add parallax, cursor effects, looping animations or scroll hijacking. The only repeating animation is the status dot's ping, which runs twice and stops.
 
 ## Responsive behaviour
 - ≤ 860px: About and Contact collapse to one column.
-- ≤ 760px: nav becomes a hamburger (44×44 target) opening a full-width opaque panel; Esc and route changes close it. Timeline and case-study sections become single column.
+- ≤ 760px: the header keeps a compact Résumé button next to a two-line hamburger (44×44) that opens a full-screen menu with staggered items. The menu locks body scroll, and Esc, link taps and route changes close it. Timeline and case-study sections become single column.
 - No horizontal scroll at 320px. All tap targets ≥ 44px.
-
-## Motion
-- Sections/cards fade up 14px over 0.7s on first entry (IntersectionObserver, `data-visible`).
-- Hover: card border/background shift, arrow nudges up-right. Buttons: colour transitions, 1px press.
-- `prefers-reduced-motion: reduce` disables all transitions, smooth scrolling and reveals.
 
 ## Accessibility
 - Skip link to `#main`; landmarks (`header`, `nav[aria-label]`, `main`, `footer`); one H1 per page; sections labelled by their headings.

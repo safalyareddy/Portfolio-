@@ -230,7 +230,6 @@ export const projects: Project[] = [
     ],
     metrics: [
       { value: "13", label: "customers served" },
-      { value: "0", label: "client-side reads allowed on lead data" },
     ],
     problem: [
       "A new agency has to earn trust before it has a track record. It needs a credible web presence, a frictionless way for prospects to book a consultation, and a reliable record of every inbound lead.",

@@ -15,7 +15,7 @@ Built with **React 19, TypeScript and Vite**, deployed as a static site on **Clo
 | Build | Vite |
 | Routing | React Router (`/`, `/projects/:slug`, 404) |
 | Styling | Hand-written CSS with design tokens (`src/styles/global.css`) |
-| Fonts | Inter + JetBrains Mono, self-hosted via Fontsource (no third-party font requests) |
+| Fonts | Inter, Instrument Serif (italic accents) and JetBrains Mono, self-hosted via Fontsource |
 | Hosting | Cloudflare Pages (free `*.pages.dev` subdomain) |
 
 No UI framework, no analytics, no trackers.
@@ -28,9 +28,10 @@ src/
     site.ts      name, links, résumé, SEO defaults
     projects.ts  flagship project case studies
     profile.ts   about, experience, skills, education
-  components/    Layout (header/footer), ContactForm, Reveal, Pending, Icons
+  components/    Layout (header, mobile menu, footer), ProjectCard, LeetCodeCard,
+                 SocialLinks, ResumeButton, ContactForm, Reveal, Pending, Icons
   pages/         Home, ProjectPage, NotFound
-  hooks/         useMeta (per-route SEO tags), useReveal (scroll fade-in)
+  hooks/         useMeta, useReveal, useActiveSection, useResume
   styles/        global.css (tokens + all component styles)
 public/          favicon, OG image, robots.txt, sitemap.xml, _headers, project figures
 docs/            content strategy + implementation brief
@@ -38,11 +39,14 @@ docs/            content strategy + implementation brief
 
 ### Editing content
 
-All copy is in `src/data/`. Fields set to `null` (e.g. `linkedin`, `resume`) are hidden on the site.
+All copy is in `src/data/`. Fields set to `null` are hidden or shown as a non-clickable "coming soon" state:
+
+- **Résumé:** put the PDF at `public/resume.pdf`. Nothing else to change: the site detects it and every Résumé button opens it.
+- **LinkedIn:** set `site.linkedin` in `src/data/site.ts`.
+- **LeetCode:** set `site.leetcode.username`, and optionally `stats` with your real counts from your profile.
+
 Each project/experience entry may carry a `pending` list — notes about unconfirmed details.
 They render as dashed "To confirm · dev only" boxes in `npm run dev` and are **never rendered in production**.
-
-To add your résumé: put the PDF at `public/resume.pdf` and set `resume: "/resume.pdf"` in `src/data/site.ts`.
 
 ## Development
 

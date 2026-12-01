@@ -1,26 +1,46 @@
 /**
  * Site-wide identity, links and SEO defaults.
  *
- * Anything set to `null` is unconfirmed and is hidden from the rendered site.
- * See docs/PORTFOLIO_STRATEGY.md → "Information to confirm before publishing".
+ * Anything set to `null` is unconfirmed and is either hidden or shown as a
+ * non-clickable "coming soon" state. See docs/PORTFOLIO_STRATEGY.md §13.
  */
 export const site = {
   name: "Safalya Chennuru",
   shortName: "Safalya",
-  role: "Software Engineer · Full-Stack · AI/ML",
-  headline: "I build software products end to end — from ML models to the interfaces people use.",
   url: "https://safalya.pages.dev",
   location: "Vellore, India",
   email: "safalyaworkspace@gmail.com",
   github: "https://github.com/safalyareddy",
   huggingface: "https://huggingface.co/safalya06",
-  /** TODO(confirm): full LinkedIn profile URL. Hidden while null. */
+
+  /** TODO(owner): full LinkedIn profile URL, e.g. "https://www.linkedin.com/in/your-handle". */
   linkedin: null as string | null,
+
   /**
-   * TODO(confirm): drop an up-to-date PDF at public/resume.pdf and set this to
-   * "/resume.pdf". While null, the résumé button becomes a "request by email" link.
+   * Résumé. Drop the PDF at `public/resume.pdf` — nothing else to change.
+   * The site checks at runtime that this path really serves a PDF; until it
+   * does, every Résumé button falls back to a "request by email" link.
    */
-  resume: null as string | null,
+  resumePath: "/resume.pdf",
+  resumeFileName: "Safalya-Chennuru-Resume.pdf",
+
+  /**
+   * LeetCode. Set `username` to show your profile link. Fill `stats` with your
+   * real numbers (copy them from your LeetCode profile) — they are never
+   * fetched or estimated. Leave a field null to show it as "—".
+   */
+  leetcode: {
+    username: null as string | null,
+    stats: null as null | {
+      solved: number;
+      easy: number;
+      medium: number;
+      hard: number;
+      /** Optional: date you copied the numbers, e.g. "2026-12-01". */
+      asOf?: string;
+    },
+  },
+
   seo: {
     title: "Safalya Chennuru — Software Engineer, Full-Stack & AI/ML",
     description:
@@ -28,10 +48,10 @@ export const site = {
   },
 } as const;
 
+/** Primary navigation. Résumé is rendered separately as the lead button. */
 export const nav = [
-  { label: "Work", href: "/#work" },
-  { label: "Experience", href: "/#experience" },
-  { label: "Skills", href: "/#skills" },
-  { label: "About", href: "/#about" },
-  { label: "Contact", href: "/#contact" },
+  { label: "Experience", id: "experience" },
+  { label: "Contact", id: "contact" },
 ] as const;
+
+export const leetcodeUrl = (username: string) => `https://leetcode.com/u/${encodeURIComponent(username)}/`;

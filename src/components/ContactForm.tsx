@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { site } from "../data/site";
+import { ArrowRight } from "./Icons";
 
 type Status = { kind: "idle" | "sending" | "success" | "error"; message?: string };
 type Errors = Partial<Record<"name" | "email" | "message", string>>;
@@ -93,7 +94,15 @@ export function ContactForm() {
   };
 
   return (
-    <form className="form" onSubmit={onSubmit} noValidate aria-label="Contact form">
+    <form className="form" onSubmit={onSubmit} noValidate aria-labelledby="form-title">
+      <div className="form-head">
+        <h3 id="form-title">Send a message</h3>
+        <p>
+          {ENDPOINT
+            ? "Goes straight to my inbox."
+            : "Opens your email app with the message ready to send — nothing is stored here."}
+        </p>
+      </div>
       {field("name", "Name", { type: "text", autoComplete: "name", required: true, maxLength: 120 })}
       {field("email", "Email", { type: "email", autoComplete: "email", required: true, maxLength: 200 })}
       {field("message", "Message", { required: true, maxLength: 4000, rows: 6 }, true)}
@@ -101,14 +110,15 @@ export function ContactForm() {
         <label htmlFor="contact-company">Company</label>
         <input id="contact-company" name="company" type="text" tabIndex={-1} autoComplete="off" />
       </div>
-      <div>
+      <div className="form-actions">
         <button className="btn btn-primary" type="submit" disabled={status.kind === "sending"}>
           {status.kind === "sending" ? "Sending…" : ENDPOINT ? "Send message" : "Compose email"}
+          <ArrowRight />
         </button>
+        <p className="form-status" role="status" aria-live="polite" data-kind={status.kind}>
+          {status.message ?? ""}
+        </p>
       </div>
-      <p className="form-status" role="status" aria-live="polite" data-kind={status.kind}>
-        {status.message ?? ""}
-      </p>
     </form>
   );
 }

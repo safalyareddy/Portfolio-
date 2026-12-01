@@ -82,24 +82,27 @@ Vellore Institute of Technology (VIT), Vellore — Integrated M.Tech, Software E
 
 ## 9. Contact
 
-Email (primary), GitHub, Hugging Face, LinkedIn (once provided), and a contact form. The form opens the visitor's mail client by default; set `VITE_CONTACT_FORM_ENDPOINT` to a free Formspree/Web3Forms endpoint for direct submission. Your phone number is intentionally **not** published.
+Email (primary), GitHub, Hugging Face, LinkedIn (a non-clickable "Coming soon" row until `site.linkedin` is set), and a contact form. The form opens the visitor's mail client by default; set `VITE_CONTACT_FORM_ENDPOINT` to a free Formspree/Web3Forms endpoint for direct submission. Your phone number is intentionally **not** published.
 
 ## 10. Navigation & page structure
 
+Primary navigation is deliberately minimal: **Résumé · Experience · Contact**. Résumé comes first as the only filled (pink) button. Selected work stays on the homepage but has no nav item.
+
 ```
 /                    Home
+  hero               Name, role, intro, Résumé / Explore work / Get in touch
   #work              Selected work (3 project cards → case studies)
-  #experience        Timeline
-  #skills            Grouped skills
-  #about             About + education
-  #contact           Links + form
+  #experience        Timeline                                  [nav]
+  #practice          LeetCode profile card + toolkit + education
+  #contact           Email, profile links, form                [nav]
 /projects/geovision-ai
 /projects/documind-ai
 /projects/hashmetrik
 /*                   404
 ```
-Header: name/monogram + Work · Experience · Skills · About · Contact (hamburger under 760px).
-Case studies end with previous/next project links.
+- Desktop: Résumé, then Experience and Contact with a sliding pink underline that follows the section in view.
+- ≤760px: a compact Résumé button stays visible in the header next to a two-line hamburger. The hamburger opens a full-screen menu with Résumé, Experience and Contact.
+- Résumé: when `public/resume.pdf` exists, every Résumé button opens it in a new tab. Otherwise the buttons open an email titled "Résumé request" (see `src/hooks/useResume.ts`).
 
 ## 11. SEO & metadata
 
@@ -133,7 +136,7 @@ Case studies end with previous/next project links.
 5. **Résumé PDF:** add an up-to-date file. The existing `Safalya_Resume_ATS.pdf` / `.docx` contain the outdated GeoVision metrics and your phone number.
 
 **Content gaps:**
-6. LinkedIn URL.
+6. LinkedIn URL → `site.linkedin`. LeetCode username and real solved counts → `site.leetcode` (the card shows "—" and "Profile integration coming soon" until then; the heatmap never shows invented activity).
 7. HashMetrik: start date, co-founder name/link (with consent), services you personally delivered.
 8. CentrePitch: backend technologies and what you built; confirm title "App Developer" vs résumé's "Frontend Designer and Developer"; confirm 5+/30+/20+ counts.
 9. Freelance: client (or anonymised description), URL, dates, features, stack, permission to name.

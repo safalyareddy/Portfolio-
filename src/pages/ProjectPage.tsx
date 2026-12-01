@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
 import { getProject, projects } from "../data/projects";
 import { useMeta } from "../hooks/useMeta";
-import { ArrowLeft } from "../components/Icons";
+import { ArrowLeft, ArrowUpRight } from "../components/Icons";
 import { Pending } from "../components/Pending";
 import { Reveal } from "../components/Reveal";
 import NotFound from "./NotFound";
@@ -17,7 +17,7 @@ function CaseSection({ title, children }: { title: string; children: ReactNode }
 }
 
 const Bullets = ({ items }: { items: string[] }) => (
-  <ul className="bullets" style={{ marginTop: 0 }}>
+  <ul className="bullets">
     {items.map((i) => (
       <li key={i}>{i}</li>
     ))}
@@ -41,14 +41,25 @@ export default function ProjectPage() {
   return (
     <article>
       <header className="case-hero">
+        <div className="hero-bg" aria-hidden="true" />
         <div className="container">
-          <Link to="/#work" className="back-link">
+          <Link to="/#work" className="link-arrow back muted">
             <ArrowLeft /> All work
           </Link>
-          <p className="eyebrow">{project.kind}</p>
-          <h1>{project.name}</h1>
-          <p className="tagline">{project.tagline}</p>
-          <p className="summary">{project.summary}</p>
+          <p className="eyebrow fade-up" style={{ animationDelay: "60ms" }}>
+            {project.kind}
+          </p>
+          <h1>
+            <span className="line-mask">
+              <span>{project.name}</span>
+            </span>
+          </h1>
+          <p className="tagline fade-up" style={{ animationDelay: "260ms" }}>
+            {project.tagline}
+          </p>
+          <p className="summary fade-up" style={{ animationDelay: "340ms" }}>
+            {project.summary}
+          </p>
           <dl className="case-facts">
             <div>
               <dt className="eyebrow">Role</dt>
@@ -58,10 +69,11 @@ export default function ProjectPage() {
               <dt className="eyebrow">Links</dt>
               <dd>
                 {project.links.length ? (
-                  <div className="card-links">
+                  <div className="ext">
                     {project.links.map((l) => (
-                      <a key={l.href} href={l.href} target="_blank" rel="noreferrer">
-                        {l.label} ↗
+                      <a key={l.href} className="link-arrow" href={l.href} target="_blank" rel="noreferrer">
+                        {l.label} <ArrowUpRight />
+                        <span className="sr-only"> (opens in a new tab)</span>
                       </a>
                     ))}
                   </div>
@@ -165,15 +177,15 @@ export default function ProjectPage() {
 
       <nav className="container case-nav" aria-label="More projects">
         {prev && (
-          <Link to={`/projects/${prev.slug}`}>
-            <span className="eyebrow">← Previous</span>
-            <span>{prev.name}</span>
+          <Link to={`/projects/${prev.slug}`} className="prev">
+            <span className="eyebrow plain">← Previous</span>
+            <strong>{prev.name}</strong>
           </Link>
         )}
         {next && (
-          <Link to={`/projects/${next.slug}`}>
-            <span className="eyebrow">Next →</span>
-            <span>{next.name}</span>
+          <Link to={`/projects/${next.slug}`} className="next">
+            <span className="eyebrow plain">Next →</span>
+            <strong>{next.name}</strong>
           </Link>
         )}
       </nav>
