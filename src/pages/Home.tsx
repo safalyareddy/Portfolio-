@@ -1,193 +1,159 @@
-import type { CSSProperties, MouseEvent } from "react";
-import { site } from "../data/site";
-import { projects } from "../data/projects";
-import { education, experience, skills } from "../data/profile";
+import type { CSSProperties, ReactNode } from "react";
+import { Link } from "react-router-dom";
+import { codechefUrl, leetcodeUrl, site } from "../data/site";
+import { selected, type Selected } from "../data/selected";
+import { certifications, education, experience, intro, leadership, skills } from "../data/profile";
 import { useMeta } from "../hooks/useMeta";
+import { useResume } from "../hooks/useResume";
 import { ArrowRight, ArrowUpRight } from "../components/Icons";
-import { Reveal } from "../components/Reveal";
+import { Line, Reveal } from "../components/Reveal";
 import { Pending } from "../components/Pending";
 import { ContactForm } from "../components/ContactForm";
-import { ResumeButton } from "../components/ResumeButton";
-import { ProjectCard } from "../components/ProjectCard";
-import { LeetCodeCard } from "../components/LeetCodeCard";
 import { SocialLinks } from "../components/SocialLinks";
+import { EmailRow } from "../components/EmailRow";
 
-const v = (i: number) => ({ "--i": i }) as CSSProperties;
+const delay = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
 
-/** In-page anchor that respects reduced motion and keeps focus order sane. */
-function jump(id: string) {
-  return (e: MouseEvent) => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    e.preventDefault();
-    const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    el.scrollIntoView({ behavior: smooth ? "smooth" : "auto" });
-    el.focus({ preventScroll: true });
-    window.history.replaceState(window.history.state, "", `#${id}`);
-  };
-}
-
-function Hero() {
+/* Section head: label in the margin, serif title on the body line. */
+function SectionHead({ n, label, id, children }: { n: string; label: string; id: string; children: ReactNode }) {
   return (
-    <section className="hero" aria-labelledby="hero-title">
-      <div className="hero-bg" aria-hidden="true" />
-      <div className="container hero-grid">
-        <div>
-          <p className="status fade-up" style={v(-4)}>
-            <span className="dot" aria-hidden="true" />
-            Software Engineer · Full-Stack · AI/ML · Product Builder
-          </p>
-          <h1 id="hero-title">
-            <span className="line-mask">
-              <span style={v(0)}>Safalya</span>
-            </span>
-            <span className="line-mask">
-              <span className="serif" style={v(1)}>
-                Chennuru.
-              </span>
-            </span>
-          </h1>
-          <p className="hero-lede fade-up" style={v(0)}>
-            I build software products end to end — <strong>machine-learning systems</strong> and the{" "}
-            <strong>full-stack products</strong> around them. Recently: satellite water segmentation in PyTorch, a
-            retrieval-augmented PDF assistant, and the platform behind <strong>HashMetrik</strong>, the agency I
-            co-founded.
-          </p>
-          <div className="hero-actions fade-up" style={v(2)}>
-            <ResumeButton label="View résumé" />
-            <a className="btn btn-secondary" href="#work" onClick={jump("work")}>
-              Explore work <ArrowRight />
-            </a>
-            <a className="link-arrow" href="#contact" onClick={jump("contact")}>
-              Get in touch <ArrowUpRight />
-            </a>
-          </div>
-          <Pending
-            items={[
-              "Résumé: place your PDF at public/resume.pdf — buttons switch from “request by email” to the PDF automatically.",
-              !site.linkedin && "LinkedIn URL missing → src/data/site.ts (linkedin).",
-              !site.leetcode.username && "LeetCode username missing → src/data/site.ts (leetcode.username).",
-            ].filter(Boolean) as string[]}
-          />
-        </div>
-
-        <aside className="hero-panel fade-up" style={v(4)} aria-label="At a glance">
-          <header>
-            <span className="mono muted">~/safalya</span>
-            <span className="badge">VIT ’28</span>
-          </header>
-          <dl>
-            <div>
-              <dt>studying</dt>
-              <dd>
-                <span>Integrated M.Tech, Software Engineering</span>
-                <span>VIT Vellore · 2023–2028</span>
-              </dd>
-            </div>
-            <div>
-              <dt>building</dt>
-              <dd>
-                <span>ML systems & full-stack products</span>
-                <span>Python · TypeScript · React · PyTorch</span>
-              </dd>
-            </div>
-            <div>
-              <dt>interests</dt>
-              <dd>
-                <span>Computer vision, retrieval & LLM systems</span>
-                <span>Product engineering</span>
-              </dd>
-            </div>
-            <div>
-              <dt>founded</dt>
-              <dd>
-                <span>HashMetrik</span>
-                <span>Digital marketing agency · 13 customers</span>
-              </dd>
-            </div>
-          </dl>
-        </aside>
-      </div>
-    </section>
+    <div className="grid section-head">
+      <Reveal className="c-margin sec-label">
+        <b>{n}</b> — {label}
+      </Reveal>
+      <Reveal as="h2" mode="type" className="c-body section-title" id={id}>
+        <Line>{children}</Line>
+      </Reveal>
+    </div>
   );
 }
 
-function SectionHead({ id, eyebrow, title, accent, intro }: { id: string; eyebrow: string; title: string; accent: string; intro?: string }) {
+/** Name set letter by letter; words stay unbroken. */
+function Letters({ text }: { text: string }) {
+  let c = 0;
   return (
-    <Reveal as="header" className="section-head">
-      <div>
-        <p className="eyebrow">{eyebrow}</p>
-        <h2 id={id}>
-          {title} <span className="serif">{accent}</span>
-        </h2>
-      </div>
-      {intro && <p>{intro}</p>}
-    </Reveal>
-  );
-}
-
-function Work() {
-  return (
-    <section id="work" className="section" aria-labelledby="work-title" tabIndex={-1}>
-      <div className="container">
-        <SectionHead
-          id="work-title"
-          eyebrow="Selected work"
-          title="Three products,"
-          accent="built end to end."
-          intro="Each has a full case study — the problem, the architecture, the decisions I made, and what it measurably does."
-        />
-        <ol className="projects">
-          {projects.map((p, i) => (
-            <Reveal as="li" key={p.slug} i={i}>
-              <ProjectCard project={p} index={i} featured={i === 0} />
-            </Reveal>
+    <span aria-hidden="true">
+      {text.split(" ").map((word, wi) => (
+        <span key={wi} className="word">
+          {[...word].map((ch) => (
+            <span key={c} className="ch" style={{ "--c": c++ } as CSSProperties}>
+              {ch}
+            </span>
           ))}
-        </ol>
-      </div>
-    </section>
+          {wi < text.split(" ").length - 1 && <span className="ch sp"> </span>}
+        </span>
+      ))}
+    </span>
   );
 }
 
+/* 1 · Profile ------------------------------------------------------------- */
+function Profile() {
+  const resume = useResume();
+  const resumeOk = resume.status === "available";
+  return (
+    <header className="profile wrap" aria-labelledby="name" data-spot>
+      <div className="profile-center">
+        <p className="label fade-in" style={delay(60)}>
+          {site.location}
+        </p>
+        <h1 id="name" className="name" aria-label="Safalya Chennuru">
+          <Letters text="Safalya Chennuru" />
+        </h1>
+        <p className="roles fade-in" style={delay(420)}>
+          <span>Software Engineer</span>
+          <span>Full-Stack Developer</span>
+          <span>AI/ML</span>
+        </p>
+        <p className="intro fade-in" style={delay(520)}>
+          {intro} <span className="note">I also co-founded HashMetrik, where I lead the technical side.</span>
+        </p>
+        <ul className="hero-links fade-in" style={delay(640)}>
+          <li>
+            <a className="alink" href={site.github} target="_blank" rel="noreferrer">
+              <span>GitHub</span>
+              <ArrowUpRight />
+            </a>
+          </li>
+          {site.linkedin && (
+            <li>
+              <a className="alink" href={site.linkedin} target="_blank" rel="noreferrer">
+                <span>LinkedIn</span>
+                <ArrowUpRight />
+              </a>
+            </li>
+          )}
+          <li>
+            <a className="alink" href={`mailto:${site.email}`}>
+              <span>Email</span>
+              <ArrowUpRight />
+            </a>
+          </li>
+          <li>
+            <a className="alink" href={resume.href} {...(resumeOk ? { target: "_blank", rel: "noopener" } : {})}>
+              <span>{resumeOk ? "Résumé" : "Résumé (request)"}</span>
+              <ArrowUpRight />
+            </a>
+          </li>
+        </ul>
+        <dl className="edu-line fade-in" style={delay(740)}>
+          <div>
+            <dt className="label">Education</dt>
+            <dd>
+              {education.degree} · {education.school} · {education.period}
+            </dd>
+          </div>
+          <div>
+            <dt className="label">CGPA</dt>
+            <dd>{education.detail.replace(/^CGPA\s*/, "")}</dd>
+          </div>
+        </dl>
+      </div>
+      <Pending items={["Résumé: public/resume.pdf is a temporary version (phone number removed). Replace it with your updated résumé when ready."]} />
+    </header>
+  );
+}
+
+/* 2 · Experience ---------------------------------------------------------- */
 function Experience() {
   return (
     <section id="experience" className="section" aria-labelledby="exp-title" tabIndex={-1}>
-      <div className="container">
-        <SectionHead id="exp-title" eyebrow="Experience" title="Where I’ve" accent="built." />
-        <Reveal as="ol" className="timeline" marker={false}>
-          <span className="timeline-rail" aria-hidden="true" />
+      <div className="wrap">
+        <SectionHead n="01" label="Experience" id="exp-title">
+          Where I’ve <span className="it">contributed</span>
+        </SectionHead>
+        <Reveal as="ol" mode="observe" className="xp">
+          <span className="xp-rail" aria-hidden="true" />
           {experience.map((e, i) => (
-            <Reveal as="li" key={e.org + e.role} i={i}>
-              <article className="role">
-                <div>
-                  <h3>{e.role}</h3>
-                  <p className="org">
+            <Reveal as="li" key={e.org} className="xp-item grid" i={i}>
+              <div className="xp-when">
+                {e.period && <span className="xp-period">{e.period}</span>}
+                <span className="xp-type">{e.type}</span>
+              </div>
+              <article className="xp-card" aria-label={`${e.role}, ${e.org}`} data-spot>
+                <header className="xp-head">
+                  <h3 className="xp-role">{e.role}</h3>
+                  <p className="xp-org">
                     {e.org}
-                    {e.orgNote && <span> · {e.orgNote}</span>}
+                    {e.orgNote && <span>{e.orgNote}</span>}
                   </p>
-                </div>
-                <div className="when">
-                  <span className="type">{e.type}</span>
-                  {e.period && <span className="period">{e.period}</span>}
-                </div>
-                <div className="role-body">
-                  <p className="summary">{e.summary}</p>
-                  {e.points.length > 0 && (
-                    <ul className="bullets">
-                      {e.points.map((pt) => (
-                        <li key={pt}>{pt}</li>
-                      ))}
-                    </ul>
-                  )}
-                  {e.stack.length > 0 && (
-                    <ul className="chips" aria-label="Technologies">
-                      {e.stack.map((s) => (
-                        <li key={s}>{s}</li>
-                      ))}
-                    </ul>
-                  )}
-                  <Pending items={e.pending} />
-                </div>
+                </header>
+                <p className="xp-summary">{e.summary}</p>
+                {e.points.length > 0 && (
+                  <ul className="xp-points">
+                    {e.points.map((pt) => (
+                      <li key={pt}>{pt}</li>
+                    ))}
+                  </ul>
+                )}
+                {e.stack.length > 0 && (
+                  <ul className="tags" aria-label="Technologies">
+                    {e.stack.map((t) => (
+                      <li key={t}>{t}</li>
+                    ))}
+                  </ul>
+                )}
+                <Pending items={e.pending} />
               </article>
             </Reveal>
           ))}
@@ -197,68 +163,245 @@ function Experience() {
   );
 }
 
-function Practice() {
+/* 3 · Selected projects --------------------------------------------------- */
+function Evidence({ p }: { p: Selected }) {
+  const ev = p.evidence;
   return (
-    <section id="practice" className="section" aria-labelledby="practice-title" tabIndex={-1}>
-      <div className="container">
-        <SectionHead id="practice-title" eyebrow="Practice" title="Problem solving &" accent="toolkit." />
-        <div className="band">
-          <Reveal i={0}>
-            <LeetCodeCard />
-          </Reveal>
-          <Reveal i={1} className="panel">
-            <div className="panel-head">
-              <h3>Toolkit</h3>
-              <span className="mono muted">used in shipped work</span>
+    <div className="evidence" data-spot>
+      <span className="label evidence-title">{ev.title}</span>
+      {p.slug === "geovision-ai" && (
+        <>
+          <div
+            className="mini-strip"
+            role="img"
+            aria-label="Held-out test tile: RGB input, ground-truth water mask, predicted mask and error map"
+          >
+            {["0%", "33.333%", "66.667%", "100%"].map((pos, i) => (
+              <Reveal key={pos} className="tile" mode="clip" i={i}>
+                <span
+                  className="panel-img"
+                  style={{ "--src": "url(/projects/geovision/prediction_overlay_sample.png)", "--pos": pos } as CSSProperties}
+                />
+              </Reveal>
+            ))}
+          </div>
+          <p className="mini-caption">tile · ground truth · prediction · error map</p>
+        </>
+      )}
+      {ev.kind === "metrics" && (
+        <dl className="ev-metrics">
+          {ev.rows.map((r) => (
+            <div key={r.label}>
+              <dt>{r.value}</dt>
+              <dd>{r.label}</dd>
             </div>
-            <div className="panel-body">
-              <div className="toolkit">
-                {skills.map((g) => (
-                  <div key={g.group}>
-                    <h4>{g.group}</h4>
-                    <ul className="chips">
-                      {g.items.map((s) => (
-                        <li key={s}>{s}</li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </div>
-              <div className="edu">
-                <strong>{education.degree}</strong>
-                <span>{education.school}</span>
-                <span className="mono">
-                  {education.period} · {education.detail}
+          ))}
+        </dl>
+      )}
+      {ev.kind === "repair" && (
+        <table className="ev-table">
+          <thead>
+            <tr>
+              <th scope="col">Run</th>
+              <th scope="col">Stop → offline</th>
+              <th scope="col">Offline → repaired</th>
+            </tr>
+          </thead>
+          <tbody>
+            {ev.rows.map((r) => (
+              <tr key={r.run}>
+                <td>{r.run}</td>
+                <td>{r.detect}</td>
+                <td>{r.repair}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      {ev.kind === "delta" && (
+        <Reveal className="delta" aria-label={`Recall@5 ${ev.before}% before, ${ev.after}% after hybrid reranking`}>
+          <div className="delta-row">
+            <span>Dense only</span>
+            <span className="bar">
+              <i style={{ "--v": `${ev.before}%` } as CSSProperties} />
+            </span>
+            <b>{ev.before}%</b>
+          </div>
+          <div className="delta-row after">
+            <span>Hybrid rerank</span>
+            <span className="bar">
+              <i style={{ "--v": `${ev.after}%` } as CSSProperties} />
+            </span>
+            <b>{ev.after}%</b>
+          </div>
+          <p className="mono faint delta-extra">{ev.extra}</p>
+        </Reveal>
+      )}
+      <p className="evidence-note">{ev.note}</p>
+    </div>
+  );
+}
+
+function Projects() {
+  return (
+    <section id="projects" className="section" aria-labelledby="proj-title" tabIndex={-1}>
+      <div className="wrap">
+        <SectionHead n="02" label="Selected projects" id="proj-title">
+          What I’ve <span className="it">built</span>
+        </SectionHead>
+        <ol className="projects">
+          {selected.map((p, i) => (
+            <Reveal as="li" key={p.slug} className="project grid" i={i}>
+              <div className="c-margin p-index">
+                <span className="p-num" aria-hidden="true">
+                  {p.n}
                 </span>
+                <span className="label">{p.kind}</span>
               </div>
-            </div>
-          </Reveal>
-        </div>
+              <div className="c-main p-main">
+                <h3 className="p-name">{p.caseStudy ? <Link to={p.caseStudy}>{p.name}</Link> : p.name}</h3>
+                <p className="p-line">{p.line}</p>
+                <ul className="ticks">
+                  {p.highlights.map((h) => (
+                    <li key={h}>{h}</li>
+                  ))}
+                </ul>
+                <p className="p-stack" aria-label="Technologies">
+                  {p.stack.map((t) => (
+                    <span key={t}>{t}</span>
+                  ))}
+                </p>
+                <div className="p-links">
+                  {p.caseStudy && (
+                    <Link className="alink" to={p.caseStudy}>
+                      <span>Case study</span>
+                      <ArrowRight />
+                    </Link>
+                  )}
+                  {p.links.map((l) => (
+                    <a key={l.href} className="alink soft" href={l.href} target="_blank" rel="noreferrer">
+                      <span>{l.label}</span>
+                      <ArrowUpRight />
+                      <span className="sr-only"> for {p.name} (opens in a new tab)</span>
+                    </a>
+                  ))}
+                </div>
+              </div>
+              <div className="c-aside">
+                <Evidence p={p} />
+              </div>
+            </Reveal>
+          ))}
+        </ol>
       </div>
     </section>
   );
 }
 
+/* 4 · Technical skills & coding profiles ---------------------------------- */
+function Skills() {
+  const profiles = [
+    site.leetcode.username && { name: "LeetCode", handle: site.leetcode.username, href: leetcodeUrl(site.leetcode.username) },
+    site.codechef && { name: "CodeChef", handle: site.codechef, href: codechefUrl(site.codechef) },
+  ].filter(Boolean) as { name: string; handle: string; href: string }[];
+  return (
+    <section id="skills" className="section" aria-labelledby="skills-title" tabIndex={-1}>
+      <div className="wrap">
+        <SectionHead n="03" label="Technical skills" id="skills-title">
+          What I <span className="it">work with</span>
+        </SectionHead>
+        <div className="skillmap">
+          {skills.map((g, i) => (
+            <Reveal key={g.group} className="skill-row grid" i={i}>
+              <h3 className="c-margin skill-name">{g.group}</h3>
+              <ul className="c-body skill-items">
+                {g.items.map((s) => (
+                  <li key={s}>{s}</li>
+                ))}
+              </ul>
+            </Reveal>
+          ))}
+        </div>
+        {profiles.length > 0 && (
+          <Reveal className="grid profiles">
+            <h3 className="c-margin skill-name">Coding profiles</h3>
+            <div className="c-body profile-cards">
+              {profiles.map((p) => (
+                <a key={p.name} className="pcard" href={p.href} target="_blank" rel="noreferrer" data-spot>
+                  <strong>{p.name}</strong>
+                  <span className="handle">@{p.handle}</span>
+                  <ArrowUpRight />
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              ))}
+            </div>
+          </Reveal>
+        )}
+      </div>
+    </section>
+  );
+}
+
+/* 5 · Leadership & certifications ----------------------------------------- */
+function Leadership() {
+  return (
+    <section id="leadership" className="section" aria-labelledby="lead-title" tabIndex={-1}>
+      <div className="wrap">
+        <SectionHead n="04" label="Leadership & certifications" id="lead-title">
+          Beyond the <span className="it">code</span>
+        </SectionHead>
+        <div className="grid">
+          <Reveal className="c-main">
+            <span className="label col-label">Leadership</span>
+            <ul className="lead-list">
+              {leadership.map((l) => (
+                <li key={l.org}>
+                  <div className="lead-top">
+                    <span className="lead-role">{l.role}</span>
+                    <span className="mono faint">{l.period}</span>
+                  </div>
+                  <span className="lead-org">{l.org}</span>
+                  <p className="lead-note">{l.note}</p>
+                </li>
+              ))}
+            </ul>
+          </Reveal>
+          <Reveal className="c-aside" i={1}>
+            <span className="label col-label">Certifications</span>
+            <ul className="cert-list">
+              {certifications.map((c) => (
+                <li key={c.name}>
+                  <span className="lead-org">{c.issuer}</span>
+                  <span className="cert-name">{c.name}</span>
+                  <Pending items={c.pending} />
+                </li>
+              ))}
+            </ul>
+          </Reveal>
+        </div>
+        <Pending items={["Riviera ’26 shows “2026”: your résumé says “Jan 2026 – Present”. Confirm the end date."]} />
+      </div>
+    </section>
+  );
+}
+
+/* 6 · Contact --------------------------------------------------------------- */
 function Contact() {
   return (
-    <section id="contact" className="section" aria-labelledby="contact-title" tabIndex={-1}>
-      <div className="container contact-grid">
-        <Reveal>
-          <p className="eyebrow">Contact</p>
-          <h2 id="contact-title" className="contact-title">
-            Let’s build something <span className="serif">worth shipping.</span>
+    <section id="contact" className="contact" aria-labelledby="contact-title" tabIndex={-1}>
+      <div className="wrap grid">
+        <Reveal className="c-margin sec-label">
+          <b>05</b> — Contact
+        </Reveal>
+        <Reveal className="c-main">
+          <h2 id="contact-title" className="section-title">
+            Let’s talk
           </h2>
-          <p className="contact-copy">
-            I’m interested in software and ML engineering internships and roles, and in products worth building. Email
-            is the fastest way to reach me.
-          </p>
-          <a className="email-cta" href={`mailto:${site.email}`}>
-            <span>{site.email}</span>
-            <ArrowUpRight />
-          </a>
+          <p className="contact-copy">Open to software and ML engineering internships and roles. Email is the fastest way to reach me.</p>
+          <EmailRow />
           <SocialLinks />
         </Reveal>
-        <Reveal i={1}>
+        <Reveal className="c-aside" i={1}>
           <ContactForm />
         </Reveal>
       </div>
@@ -270,10 +413,11 @@ export default function Home() {
   useMeta({ path: "/" });
   return (
     <>
-      <Hero />
-      <Work />
+      <Profile />
       <Experience />
-      <Practice />
+      <Projects />
+      <Skills />
+      <Leadership />
       <Contact />
     </>
   );

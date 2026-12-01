@@ -1,5 +1,8 @@
 # Implementation brief for Antigravity
 
+> **Superseded in part (2026-12-01).** The visual system is now a warm ivory editorial theme: `--bg #f2f0e9`, ink `#262820`, secondary `#66685f`, olive `#68735a`, borders `#d5d2c8`. Pink is gone. The page order is Profile → Experience → Selected Projects → Skills & Coding Profiles → Leadership & Certifications → Contact. `src/styles/global.css` and `src/pages/Home.tsx` are the source of truth. The dark-theme design notes below are historical.
+
+
 Copy everything below the line into Antigravity. It describes the portfolio already in this repository so the agent can maintain or extend it without drifting from the design or inventing content.
 
 ---
@@ -35,35 +38,41 @@ public/                favicon.svg, og-image.png, robots.txt, sitemap.xml, _head
 ```
 
 ## Page structure
-**Header:** brand (italic serif "S" mark + name). Nav order: **Résumé** (primary pink button, first) · Experience · Contact. A pink underline slides under the section in view (`useActiveSection`). No Work, Skills or About nav items.
+**Header:** serif brand "Safalya *Chennuru*." Nav order: **Résumé** (outlined pill, first) · Experience · Contact. A small pink dot marks the section in view. Mobile: compact Résumé pill + "Menu" toggle opening a full-screen serif index.
 
-**Home:** Hero → Selected work (#work) → Experience (#experience) → Practice (#practice: LeetCode card + toolkit + education) → Contact (#contact) → Footer.
-- Hero: role pill; H1 "Safalya / *Chennuru.*" (second line in Instrument Serif italic, pink) with a masked line-up reveal; lede; actions: View résumé (primary), Explore work (secondary), Get in touch (text link with arrow). Right column: "~/safalya" at-a-glance panel (studying, building, interests, founded).
-- Work: featured first card spans the full width (pipeline schematic + real prediction image); the other two sit side by side. Each card has a pipeline visual drawn from the project's real `architecture` steps, kind, index, title, tagline, 2–3 real metrics, stack chips, "Read case study →", and external links. The whole card links to the case study.
-- Experience: vertical timeline. A pink rail draws in on scroll, nodes fill on hover, and each role card shows a type badge and period.
-- Practice: `LeetCodeCard` (configured from `site.leetcode`; shows "—" and a "Profile integration coming soon" overlay on an empty heatmap until real data exists) + Toolkit panel + education.
-- Contact: large heading with serif accent, the email as a primary link, `SocialLinks` (null hrefs render as non-clickable "Coming soon"), and the existing form.
+**Home** (a single editorial document on a 12-column grid; the left 3 columns are a margin for folios and metadata):
+1. **Hero:** mono masthead rule (Portfolio · role line · location) → the name set at `--t-mega` in Instrument Serif, second line italic and indented to the body column, ending in the pink full stop → margin metadata (studying, co-founded) beside a word-by-word statement → a **Contents** list (01 GeoVision, 02 DocuMind, 03 HashMetrik, 04 Experience) that replaces the usual two buttons.
+2. **§ 01 Selected work:** three spreads, each composed differently.
+   - GeoVision: evidence first. Four panels from one real test figure (RGB, ground truth, prediction, error map), then text beside a metric ledger.
+   - DocuMind: the RAG pipeline diagram is the picture, with text, a Recall@5 before/after bar and the citation format beside it.
+   - HashMetrik: the business figure leads ("13", oversized), then a horizontal lead-flow diagram.
+3. **§ 02 Experience:** ledger rows (period/type in the margin, serif role, bullets on the right).
+4. **§ 03 Profile:** serif statement, education, honest LeetCode placeholder. **§ 04 Capability map:** typeset rows with footnote superscripts linking each tool to the project that uses it.
+5. **§ 05 Contact:** oversized "Write to *me*.", email as a large underlined serif link, profile links, and a ruled-line form. The page closes with "End of contents" and a pink end-mark.
+6. **Colophon** footer: typefaces, build, hosting, links.
 
-**Case study (`/projects/:slug`):** same hero treatment, then Results, Problem, What I built, My contribution, Architecture, Key decisions, Outcomes, Figures and Stack, with previous/next cards at the end.
+**Case study (`/projects/:slug`):** masthead bar (← Index · Case study 0n/03) → oversized title → kind / lede / summary → facts row (Role · Built with · Links) → numbered sections with titles in the margin: 1 Context, 2 My contribution, 3 Architecture (diagram), 4 Decisions (serif numerals), 5 Evidence, 6 Results (ledger), 7 Limitations, 8 Stack, closed by an end-mark → a large "Next" link to the following case study.
 
 ## Design system
-- One signature accent: pink `--pink #f28ab2` (hover `--pink-hi #f7a6c6`, text-on-pink `--pink-ink #1d0a13`). Never introduce a second accent colour.
-- Neutrals: `--bg #0d0b10`, `--bg-2 #151119`, `--card #1b1620`, `--card-hover #211a27`; text `#f7f3f6` / `#aaa1ad` / `#8e8592`; lines are translucent warm white (8% / 14% / 22%).
-- Type: Inter Variable (UI/body), Instrument Serif italic (accent words only, always pink), JetBrains Mono (eyebrows, chips, metadata). All self-hosted via Fontsource.
-- Spacing: 4px scale `--s-1`…`--s-10`. Radii: 8 / 12 / 18px. Max width 1160px.
-- Buttons: `.btn-primary` (pink fill, glow on hover), `.btn-secondary` (hairline, pink tint on hover), `.link-arrow` (underline grows, arrow nudges), `.icon-btn`. Every button has hover (−1px lift), active (scale .98), focus-visible (2px pink outline) and disabled states.
+- **Signature: the full stop.** The work is "end to end", so every major heading ends in one pink (`--mark #f28ab2`) full stop, and each document closes with a small pink end-mark (■), as magazine articles do. Pink appears **only** there, on focus outlines, on the active-nav dot and on the form-field focus underline. Never use it for fills, backgrounds or text blocks.
+- Neutrals: `--bg #0a0a0b`, `--bg-1 #111112`, `--bg-2 #18181a`; ink `--fg #f2eee9`, `--fg-2 #aaa49f`, `--fg-3 #87817c`; hairlines at 11% / 20% / 34% warm white.
+- **Type:** Instrument Serif (display, italic emphasis, numerals), Manrope (body/UI), IBM Plex Mono (folios and metadata only). Scale: `--t-mega` clamp(4.25rem, 15.5vw, 15.5rem), `--t-display`, `--t-h2`, `--t-h3`, `--t-lede`. Tight negative tracking on display sizes. Body copy is limited to about 40em.
+- **Layout:** 12-column grid, max width 1360px, margin column (cols 1–3) and body column (4–12). Rules instead of boxes: almost nothing has a background or a radius.
+- **Controls:** the one button style is a pill outline whose fill wipes up from the baseline on hover. Links are "arrow links" (an underline draws in and the arrow travels).
 
-## Motion system (all in CSS custom properties)
-- Durations: `--dur-1` 140ms (press), `--dur-2` 240ms (hover), `--dur-3` 420ms (menus, indicators, card lift), `--dur-4` 760ms (entrances).
-- Easing: `--ease-out cubic-bezier(.22,1,.36,1)` by default; `--ease-in-out` for things that travel and stop (menu clip, timeline rail).
-- Stagger: `--stagger` 70ms via `--i` on siblings. Entrance travel: `--rise` 18px.
-- Scroll reveals use one shared IntersectionObserver (`useReveal`). Content is hidden only when `html.js` is set, so nothing is lost without JS.
-- `prefers-reduced-motion`: all movement removed, all state changes kept.
-- Do not add parallax, cursor effects, looping animations or scroll hijacking. The only repeating animation is the status dot's ping, which runs twice and stops.
+## Motion system
+- Tokens: `--dur-1` 140ms, `--dur-2` 260ms, `--dur-3` 480ms, `--dur-4` 900ms; `--ease cubic-bezier(.22,1,.36,1)`, `--ease-io cubic-bezier(.65,0,.35,1)`; `--stagger` 60ms.
+- `Reveal` modes:
+  - `rise`: fade + 24px.
+  - `type`: each `<Line>` slides out of a mask.
+  - `clip`: the inner layer unclips upward and settles from 1.12× scale. Observe the unclipped wrapper, because a fully clipped element never intersects.
+- Diagram stages stagger in; before/after bars grow from zero.
+- Hover: contents rows shift right and gain the full stop; role titles do the same; arrows travel.
+- Everything is hidden only under `html.js`. `prefers-reduced-motion` removes all movement and keeps every state.
 
 ## Responsive behaviour
 - ≤ 860px: About and Contact collapse to one column.
-- ≤ 760px: the header keeps a compact Résumé button next to a two-line hamburger (44×44) that opens a full-screen menu with staggered items. The menu locks body scroll, and Esc, link taps and route changes close it. Timeline and case-study sections become single column.
+- ≤ 900px: the grid collapses to one column; margin content moves above the body. ≤ 760px: the header shows the Résumé pill and a 'Menu' toggle that opens a full-screen serif index (scroll locked; closes on Esc, a link tap or a route change; the scroll starts after the menu closes).
 - No horizontal scroll at 320px. All tap targets ≥ 44px.
 
 ## Accessibility

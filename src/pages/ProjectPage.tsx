@@ -1,193 +1,221 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
-import { getProject, projects } from "../data/projects";
+import { getProject, projects, type Project } from "../data/projects";
 import { useMeta } from "../hooks/useMeta";
-import { ArrowLeft, ArrowUpRight } from "../components/Icons";
+import { ArrowLeft, ArrowRight, ArrowUpRight } from "../components/Icons";
 import { Pending } from "../components/Pending";
-import { Reveal } from "../components/Reveal";
+import { Line, Reveal } from "../components/Reveal";
+import { CitationSpecimen, Delta, EvidenceStrip, GeoDiagram, RagDiagram } from "../components/Diagrams";
 import NotFound from "./NotFound";
 
-function CaseSection({ title, children }: { title: string; children: ReactNode }) {
+function Section({ n, title, children, id }: { n: string; title: string; children: ReactNode; id: string }) {
   return (
-    <Reveal className="case-section">
-      <h2>{title}</h2>
-      <div>{children}</div>
-    </Reveal>
+    <section className="cs-section grid" aria-labelledby={id}>
+      <Reveal className="c-margin">
+        <span className="label">{n}</span>
+        <h2 id={id}>{title}</h2>
+      </Reveal>
+      <Reveal className="c-body" i={1}>
+        {children}
+      </Reveal>
+    </section>
   );
 }
 
-const Bullets = ({ items }: { items: string[] }) => (
-  <ul className="bullets">
+const Ticks = ({ items }: { items: string[] }) => (
+  <ul className="ticks">
     {items.map((i) => (
       <li key={i}>{i}</li>
     ))}
   </ul>
 );
 
+function Architecture({ p }: { p: Project }) {
+  return p.slug === "geovision-ai" ? <GeoDiagram /> : <RagDiagram />;
+}
+
+function Evidence({ p }: { p: Project }) {
+  if (p.slug === "geovision-ai") {
+    const cm = p.figures?.find((f) => f.src.includes("confusion"));
+    return (
+      <div style={{ display: "grid", gap: "var(--s-8)" }}>
+        <EvidenceStrip />
+        {cm && (
+          <figure className="figure">
+            <Reveal className="frame" mode="clip">
+              <img src={cm.src} alt={cm.alt} width={cm.width} height={cm.height} loading="lazy" decoding="async" />
+            </Reveal>
+            <figcaption>
+              <span className="mono">fig. 2</span>
+              <span>{cm.caption}</span>
+            </figcaption>
+          </figure>
+        )}
+      </div>
+    );
+  }
+  return (
+    <div className="cols-2">
+      <div>
+        <span className="sub label">Recall@5 on the repository’s benchmark</span>
+        <Delta label="Recall@5" before={57.1} after={100} />
+        <p className="mono faint" style={{ marginTop: "var(--s-4)" }}>
+          Ground truth built from two project reports — a regression check, not a general claim.
+        </p>
+      </div>
+      <div>
+        <span className="sub label">What a citation looks like</span>
+        <CitationSpecimen />
+      </div>
+    </div>
+  );
+}
+
 export default function ProjectPage() {
   const { slug = "" } = useParams();
   const project = getProject(slug);
-  useMeta({
-    title: project?.name ?? "Not found",
-    description: project?.summary,
-    path: `/projects/${slug}`,
-  });
+  useMeta({ title: project?.name ?? "Not found", description: project?.summary, path: `/projects/${slug}` });
   if (!project) return <NotFound />;
 
   const idx = projects.indexOf(project);
-  const prev = projects[idx - 1];
-  const next = projects[idx + 1];
+  const next = projects[(idx + 1) % projects.length];
+  const p = project;
 
   return (
     <article>
-      <header className="case-hero">
-        <div className="hero-bg" aria-hidden="true" />
-        <div className="container">
-          <Link to="/#work" className="link-arrow back muted">
-            <ArrowLeft /> All work
+      <header className="cs-hero wrap">
+        <div className="cs-bar mono fade-in" style={{ "--d": "40ms" } as CSSProperties}>
+          <Link to="/#work" className="alink dim">
+            <ArrowLeft />
+            <span>Index</span>
           </Link>
-          <p className="eyebrow fade-up" style={{ animationDelay: "60ms" }}>
-            {project.kind}
-          </p>
-          <h1>
-            <span className="line-mask">
-              <span>{project.name}</span>
-            </span>
-          </h1>
-          <p className="tagline fade-up" style={{ animationDelay: "260ms" }}>
-            {project.tagline}
-          </p>
-          <p className="summary fade-up" style={{ animationDelay: "340ms" }}>
-            {project.summary}
-          </p>
-          <dl className="case-facts">
-            <div>
-              <dt className="eyebrow">Role</dt>
-              <dd>{project.role}</dd>
+          <span className="label">
+            Case study {String(idx + 1).padStart(2, "0")} / {String(projects.length).padStart(2, "0")}
+          </span>
+        </div>
+        <h1 className="cs-title">
+          <Line className="ln-load">
+            {p.name}
+            <span className="stop">.</span>
+          </Line>
+        </h1>
+        <div className="grid cs-intro fade-in" style={{ "--d": "400ms" } as CSSProperties}>
+          <p className="c-margin kind label">{p.kind}</p>
+          <div className="c-body" style={{ display: "grid", gap: "var(--s-4)" }}>
+            <p className="lede">{p.tagline}</p>
+            <p className="summary">{p.summary}</p>
+          </div>
+        </div>
+        <dl className="grid cs-facts fade-in" style={{ "--d": "500ms" } as CSSProperties}>
+            <div className="c-margin">
+              <dt className="label">Role</dt>
+              <dd>{p.role}</dd>
             </div>
-            <div>
-              <dt className="eyebrow">Links</dt>
-              <dd>
-                {project.links.length ? (
-                  <div className="ext">
-                    {project.links.map((l) => (
-                      <a key={l.href} className="link-arrow" href={l.href} target="_blank" rel="noreferrer">
-                        {l.label} <ArrowUpRight />
-                        <span className="sr-only"> (opens in a new tab)</span>
-                      </a>
-                    ))}
-                  </div>
+            <div className="c-main">
+              <dt className="label">Built with</dt>
+              <dd>{p.stack.slice(0, 6).join(", ")}</dd>
+            </div>
+            <div className="c-aside">
+              <dt className="label">Links</dt>
+              <dd className="links">
+                {p.links.length ? (
+                  p.links.map((l) => (
+                    <a key={l.href} className="alink" href={l.href} target="_blank" rel="noreferrer">
+                      <span>{l.label}</span>
+                      <ArrowUpRight />
+                      <span className="sr-only"> (opens in a new tab)</span>
+                    </a>
+                  ))
                 ) : (
-                  <span className="muted">Private repository · live site link coming soon</span>
+                  <span>Private repository</span>
                 )}
               </dd>
             </div>
-          </dl>
-          <Pending items={project.pending} />
-        </div>
+        </dl>
+        <Pending items={p.pending} />
       </header>
 
-      <div className="container case-body">
-        {project.metrics.length > 0 && (
-          <CaseSection title="Results">
-            <ul className="metrics">
-              {project.metrics.map((m) => (
-                <li key={m.label}>
-                  <span className="metric-value">{m.value}</span>
-                  <span className="metric-label">{m.label}</span>
-                </li>
-              ))}
-            </ul>
-            {project.metricsNote && <p className="metrics-note">{project.metricsNote}</p>}
-          </CaseSection>
-        )}
-
-        <CaseSection title="Problem">
+      <div className="wrap">
+        <Section n="1" title="Context" id="s-context">
           <div className="prose">
-            {project.problem.map((p) => (
-              <p key={p}>{p}</p>
+            {p.problem.map((t) => (
+              <p key={t}>{t}</p>
             ))}
           </div>
-        </CaseSection>
+        </Section>
 
-        <CaseSection title="What I built">
-          <Bullets items={project.built} />
-        </CaseSection>
-
-        <CaseSection title="My contribution">
-          <Bullets items={project.contribution} />
-        </CaseSection>
-
-        <CaseSection title="Architecture">
-          <ol className="arch-flow" aria-label="Pipeline overview">
-            {project.architecture.map((s) => (
-              <li key={s.title}>
-                <span>{s.title}</span>
-              </li>
-            ))}
-          </ol>
-          <ol className="steps">
-            {project.architecture.map((s) => (
-              <li key={s.title}>
-                <strong>{s.title}</strong>
-                <p>{s.detail}</p>
-              </li>
-            ))}
-          </ol>
-        </CaseSection>
-
-        <CaseSection title="Key decisions">
-          <ul className="steps">
-            {project.decisions.map((s) => (
-              <li key={s.title}>
-                <strong>{s.title}</strong>
-                <p>{s.detail}</p>
-              </li>
-            ))}
-          </ul>
-        </CaseSection>
-
-        <CaseSection title="Outcomes">
-          <Bullets items={project.outcomes} />
-        </CaseSection>
-
-        {project.figures && project.figures.length > 0 && (
-          <CaseSection title="Figures">
-            <div className="figures">
-              {project.figures.map((f) => (
-                <figure key={f.src}>
-                  <div className="frame">
-                    <img src={f.src} alt={f.alt} width={f.width} height={f.height} loading="lazy" decoding="async" />
-                  </div>
-                  <figcaption>{f.caption}</figcaption>
-                </figure>
-              ))}
+        <Section n="2" title="My contribution" id="s-contrib">
+          <div className="cols-2">
+            <div>
+              <span className="sub label">What I built</span>
+              <Ticks items={p.built} />
             </div>
-          </CaseSection>
-        )}
+            <div>
+              <span className="sub label">What I owned</span>
+              <Ticks items={p.contribution} />
+            </div>
+          </div>
+        </Section>
 
-        <CaseSection title="Stack">
-          <ul className="chips">
-            {project.stack.map((s) => (
+        <Section n="3" title="Architecture" id="s-arch">
+          <Architecture p={p} />
+        </Section>
+
+        <Section n="4" title="Decisions" id="s-decisions">
+          <ol className="decisions">
+            {p.decisions.map((d) => (
+              <li key={d.title}>
+                <div>
+                  <strong>{d.title}</strong>
+                  <p>{d.detail}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </Section>
+
+        <Section n="5" title="Evidence" id="s-evidence">
+          <Evidence p={p} />
+        </Section>
+
+        <Section n="6" title="Results" id="s-results">
+          {p.metrics.length > 0 && (
+            <dl className="ledger" style={{ marginBottom: "var(--s-6)" }}>
+              {p.metrics.map((m) => (
+                <div key={m.label}>
+                  <dt>{m.value}</dt>
+                  <dd>{m.label}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          {p.metricsNote && <p className="ledger-note" style={{ marginBottom: "var(--s-6)" }}>{p.metricsNote}</p>}
+          <Ticks items={p.outcomes} />
+        </Section>
+
+        <Section n="7" title="Limitations" id="s-limits">
+          <Ticks items={p.limitations} />
+        </Section>
+
+        <Section n="8" title="Stack" id="s-stack">
+          <ul className="cs-stack">
+            {p.stack.map((s) => (
               <li key={s}>{s}</li>
             ))}
           </ul>
-        </CaseSection>
+        </Section>
       </div>
 
-      <nav className="container case-nav" aria-label="More projects">
-        {prev && (
-          <Link to={`/projects/${prev.slug}`} className="prev">
-            <span className="eyebrow plain">← Previous</span>
-            <strong>{prev.name}</strong>
+      <nav className="cs-end" aria-label="Next case study">
+        <div className="wrap">
+          <Link to={`/projects/${next.slug}`} className="next-link">
+            <span className="label">Next — case study {String(projects.indexOf(next) + 1).padStart(2, "0")}</span>
+            <span className="t">
+              {next.name}
+              <ArrowRight />
+            </span>
           </Link>
-        )}
-        {next && (
-          <Link to={`/projects/${next.slug}`} className="next">
-            <span className="eyebrow plain">Next →</span>
-            <strong>{next.name}</strong>
-          </Link>
-        )}
+        </div>
       </nav>
     </article>
   );

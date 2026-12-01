@@ -1,33 +1,29 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
+import { useEffect, useState, type CSSProperties, type MouseEvent } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
 import { nav, site } from "../data/site";
 import { useActiveSection } from "../hooks/useActiveSection";
 import { useResume } from "../hooks/useResume";
+import { useAmbientMotion } from "../hooks/useAmbientMotion";
 import { ResumeButton } from "./ResumeButton";
 
 const sectionIds = nav.map((n) => n.id);
-
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-function scrollToId(id: string) {
+export function scrollToId(id: string) {
   const el = document.getElementById(id);
   if (!el) return false;
   el.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" });
   el.focus({ preventScroll: true });
+  window.history.replaceState(window.history.state, "", `#${id}`);
   return true;
 }
 
-function MobileResumeLink() {
-  const resume = useResume();
-  const available = resume.status === "available";
+function MobileResume() {
+  const r = useResume();
+  const ok = r.status === "available";
   return (
-    <a
-      className="mobile-link is-resume"
-      href={resume.href}
-      {...(available ? { target: "_blank", rel: "noopener" } : {})}
-    >
-      Résumé
-      <span className="mono">{available ? "PDF ↗" : "Request ↗"}</span>
+    <a className="dim" href={r.href} {...(ok ? { target: "_blank", rel: "noopener" } : {})}>
+      Résumé {ok ? "(PDF) ↗" : "— request by email ↗"}
     </a>
   );
 }
@@ -36,21 +32,16 @@ function Header() {
   const { pathname } = useLocation();
   const onHome = pathname === "/";
   const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+  const [solid, setSolid] = useState(false);
   const active = useActiveSection(sectionIds, onHome);
 
-  const listRef = useRef<HTMLDivElement>(null);
-  const [indicator, setIndicator] = useState<CSSProperties>({});
-
   useEffect(() => setOpen(false), [pathname]);
-
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
+    const onScroll = () => setSolid(window.scrollY > 24);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
-
   useEffect(() => {
     document.body.dataset.menuOpen = String(open);
     if (!open) return;
@@ -65,107 +56,84 @@ function Header() {
     };
   }, [open]);
 
-  // Position the sliding underline under the active link.
-  const measure = useCallback(() => {
-    const list = listRef.current;
-    const link = active ? list?.querySelector<HTMLElement>(`[data-id="${active}"]`) : null;
-    if (!list || !link) {
-      setIndicator((s) => ({ ...s, "--o": 0 }) as CSSProperties);
+  const onNav = (id: string) => (e: MouseEvent) => {
+    if (!onHome) return; // router navigates to /#id; ScrollManager scrolls
+    e.preventDefault();
+    if (!open) {
+      scrollToId(id);
       return;
     }
-    setIndicator({
-      "--x": `${link.offsetLeft + 14}px`,
-      "--w": `${link.offsetWidth - 28}px`,
-      "--o": 1,
-    } as CSSProperties);
-  }, [active]);
-
-  useLayoutEffect(measure, [measure]);
-  useEffect(() => {
-    window.addEventListener("resize", measure);
-    document.fonts?.ready.then(measure);
-    return () => window.removeEventListener("resize", measure);
-  }, [measure]);
-
-  const onNav = (id: string) => (e: MouseEvent) => {
-    if (!onHome) return; // let the router navigate to /#id
-    e.preventDefault();
-    // Release the mobile menu's scroll lock before scrolling, or the scroll is ignored.
+    // From the mobile menu: release the scroll lock and let the menu close
+    // (inert/visibility changes can cancel a smooth scroll started mid-update).
     document.body.dataset.menuOpen = "false";
     setOpen(false);
-    if (scrollToId(id)) window.history.replaceState(window.history.state, "", `#${id}`);
+    window.setTimeout(() => scrollToId(id), 60);
   };
 
   return (
-    <header className="site-header" data-scrolled={scrolled || !onHome} data-menu={open}>
-      <div className="container">
+    <header className="site-header" data-solid={solid || open}>
+      <div className="wrap">
         <Link to="/" className="brand" aria-label={`${site.name} — home`}>
-          <span className="brand-mark" aria-hidden="true">
-            S
-          </span>
-          <span>{site.name}</span>
+          Safalya <span className="it">Chennuru</span>
+          <span className="stop">.</span>
         </Link>
 
         <nav className="nav" aria-label="Primary">
-          <ResumeButton size="sm" className="btn-resume" />
-          <div className="nav-links-wrap" ref={listRef}>
-            <ul className="nav-links">
-              {nav.map((n) => (
-                <li key={n.id}>
-                  <Link
-                    to={`/#${n.id}`}
-                    className="nav-link"
-                    data-id={n.id}
-                    aria-current={active === n.id ? "true" : undefined}
-                    onClick={onNav(n.id)}
-                  >
-                    {n.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <span className="nav-indicator" style={indicator} aria-hidden="true" />
-          </div>
+          <ul className="nav-list">
+            {nav.map((n) => (
+              <li key={n.id}>
+                <Link
+                  to={`/#${n.id}`}
+                  className="nav-link"
+                  aria-current={active === n.id ? "true" : undefined}
+                  onClick={onNav(n.id)}
+                >
+                  {n.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <ResumeButton size="sm" />
         </nav>
 
         <ResumeButton size="sm" className="resume-mobile" />
         <button
-          className="icon-btn menu-toggle"
+          className="menu-toggle"
           aria-expanded={open}
           aria-controls="mobile-menu"
-          aria-label={open ? "Close menu" : "Open menu"}
           onClick={() => setOpen((o) => !o)}
         >
-          <span className="burger" aria-hidden="true">
-            <span />
-            <span />
+          <span>{open ? "Close" : "Menu"}</span>
+          <span className="bars" aria-hidden="true">
+            <i />
+            <i />
           </span>
         </button>
       </div>
 
+      <span className="progress" aria-hidden="true" />
       <div id="mobile-menu" className="mobile-menu" data-open={open} aria-hidden={!open} inert={!open || undefined}>
         <nav aria-label="Mobile">
           <ul>
-            <li style={{ "--i": 0 } as CSSProperties}>
-              <MobileResumeLink />
-            </li>
             {nav.map((n, i) => (
               <li key={n.id} style={{ "--i": i + 1 } as CSSProperties}>
                 <Link
                   to={`/#${n.id}`}
                   className="mobile-link"
+                  style={{ "--i": i + 1 } as CSSProperties}
                   aria-current={active === n.id ? "true" : undefined}
                   onClick={onNav(n.id)}
                 >
                   {n.label}
-                  <span className="mono">0{i + 2}</span>
+                  <span className="mono">0{i + 1}</span>
                 </Link>
               </li>
             ))}
           </ul>
         </nav>
-        <div className="menu-foot">
-          <a className="btn btn-secondary" href={`mailto:${site.email}`}>
+        <div className="menu-foot mono">
+          <MobileResume />
+          <a href={`mailto:${site.email}`} className="dim">
             {site.email}
           </a>
         </div>
@@ -176,34 +144,16 @@ function Header() {
 
 function Footer() {
   return (
-    <footer className="site-footer">
-      <div className="container">
-        <p>
-          © {new Date().getFullYear()} {site.name} · Built with React, TypeScript & Vite
-        </p>
-        <ul>
-          <li>
-            <a href={site.github} target="_blank" rel="noreferrer">
-              GitHub
-            </a>
-          </li>
-          {site.linkedin && (
-            <li>
-              <a href={site.linkedin} target="_blank" rel="noreferrer">
-                LinkedIn
-              </a>
-            </li>
-          )}
-          <li>
-            <a href={`mailto:${site.email}`}>Email</a>
-          </li>
-        </ul>
+    <footer className="wrap">
+      <div className="footer-base">
+        <span>© {new Date().getFullYear()} Safalya Chennuru</span>
+        <span>{site.location}</span>
       </div>
     </footer>
   );
 }
 
-/** Scrolls to #hash targets after navigation, or to the top on route change. */
+/** Scrolls to #hash after navigation, or to the top on route change. */
 function ScrollManager() {
   const { pathname, hash } = useLocation();
   useEffect(() => {
@@ -225,6 +175,7 @@ function ScrollManager() {
 
 export function Layout() {
   const { pathname } = useLocation();
+  useAmbientMotion();
   return (
     <>
       <a href="#main" className="skip-link">

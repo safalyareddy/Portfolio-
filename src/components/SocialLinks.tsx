@@ -1,49 +1,44 @@
-import type { ReactNode } from "react";
 import { site } from "../data/site";
-import { ArrowUpRight, Cube, GitHub, LinkedIn } from "./Icons";
+import { ArrowUpRight } from "./Icons";
 
-type Social = { label: string; href: string | null; handle: string; icon: ReactNode };
+type Social = { label: string; href: string | null; handle: string };
 
 /**
- * Profile links. An entry whose `href` is null renders as a non-clickable
- * "coming soon" row — never a dead or invented link. To enable LinkedIn,
- * set `site.linkedin` in src/data/site.ts.
+ * Profile links. An entry whose href is null renders as a non-clickable
+ * "coming soon" row — never a dead or invented link.
+ * To enable LinkedIn, set `site.linkedin` in src/data/site.ts.
  */
 export const socials: Social[] = [
-  { label: "GitHub", href: site.github, handle: "safalyareddy", icon: <GitHub /> },
+  { label: "GitHub", href: site.github, handle: "github.com/safalyareddy" },
   {
     label: "LinkedIn",
     href: site.linkedin,
-    handle: site.linkedin ? site.linkedin.replace(/^https?:\/\/(www\.)?/, "") : "Coming soon",
-    icon: <LinkedIn />,
+    handle: site.linkedin ? site.linkedin.replace(/^https?:\/\/(www\.)?/, "") : "coming soon",
   },
-  { label: "Hugging Face", href: site.huggingface, handle: "safalya06", icon: <Cube /> },
+  { label: "Hugging Face", href: site.huggingface, handle: "huggingface.co/safalya06" },
 ];
 
 export function SocialLinks() {
   return (
-    <ul className="socials">
-      {socials.map((s) =>
-        s.href ? (
-          <li key={s.label}>
-            <a className="social" href={s.href} target="_blank" rel="noreferrer">
-              <span className="icon">{s.icon}</span>
-              <span className="label">{s.label}</span>
+    <ul className="links-list">
+      {socials.map((s) => (
+        <li key={s.label}>
+          {s.href ? (
+            <a href={s.href} target="_blank" rel="noreferrer">
+              <span className="label-t">{s.label}</span>
               <span className="handle">{s.handle}</span>
-              <ArrowUpRight className="go" />
+              <ArrowUpRight />
               <span className="sr-only"> (opens in a new tab)</span>
             </a>
-          </li>
-        ) : (
-          <li key={s.label}>
-            <span className="social" aria-disabled="true">
-              <span className="icon">{s.icon}</span>
-              <span className="label">{s.label}</span>
+          ) : (
+            <span className="off" aria-disabled="true">
+              <span className="label-t">{s.label}</span>
               <span className="handle">{s.handle}</span>
+              <span />
             </span>
-          </li>
-        ),
-      )}
+          )}
+        </li>
+      ))}
     </ul>
   );
 }

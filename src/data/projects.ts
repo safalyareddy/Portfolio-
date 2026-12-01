@@ -28,6 +28,8 @@ export type Project = {
   architecture: Step[];
   decisions: Step[];
   outcomes: string[];
+  /** Documented limitations / open work — only what the repo or owner states. */
+  limitations: string[];
   figures?: Figure[];
   pending?: string[];
 };
@@ -60,13 +62,13 @@ export const projects: Project[] = [
       "GitHub Actions",
     ],
     metrics: [
-      { value: "54.2%", label: "water recall (champion FPN), up from 29.8% for the UNet++ baseline" },
-      { value: "0.632", label: "micro Dice on the held-out test split" },
-      { value: "34.8%", label: "fewer false-negative water pixels than the baseline" },
-      { value: "4", label: "architectures served through PyTorch and ONNX Runtime" },
+      { value: "75.8%", label: "water precision" },
+      { value: "54.2%", label: "water recall — up from 29.8% for the UNet++ baseline" },
+      { value: "0.6323", label: "Dice (micro, pixel-level)" },
+      { value: "0.4624", label: "IoU (micro, pixel-level)" },
     ],
     metricsNote:
-      "Measured on 54 held-out 256×256 test tiles (3.54M pixels) at threshold 0.50. Source: reports/benchmark-results.csv in the repository.",
+      "Historical result: champion FPN (ResNet-34, Focal-Tversky) on the 54-tile test scene at threshold 0.50 (reports/benchmark-results.csv). That scene was inspected during earlier development, so treat these as a diagnostic rather than a pristine benchmark. Spatial-validation experiments are in progress; no new results are published yet.",
     problem: [
       "Water detection from optical satellite imagery underpins flood monitoring, reservoir tracking and drought assessment — but land dominates every scene. Across the 414-tile dataset only 5.34% of pixels are water.",
       "That imbalance makes pixel accuracy misleading: predicting “land” everywhere scores 86.6% accuracy on the test split while finding zero water. Standard decoders also tend to lose thin rivers and shoreline detail through repeated downsampling.",
@@ -75,11 +77,12 @@ export const projects: Project[] = [
       "A reproducible training pipeline with a seeded 306 / 54 / 54 train–validation–test split, YAML-driven configs, and PyTorch Lightning training with checkpointing and early stopping.",
       "Four interchangeable models behind a single build_model() factory: FPN, UNet++ and DeepLabV3+ on ResNet-34 encoders, and SegFormer on a MiT-B0 encoder.",
       "Dice-Focal, Tversky and Focal-Tversky loss implementations that trade a little precision for substantially better recall on the minority (water) class.",
-      "An evaluation suite reporting precision, recall, macro and micro Dice/IoU and full confusion counts — plus threshold calibration performed only on the validation split.",
+      "An evaluation suite reporting precision, recall, macro and micro Dice/IoU and full confusion counts, plus a threshold sweep.",
       "A Streamlit dashboard for uploading tiles, switching architecture and inference engine (PyTorch or ONNX Runtime), tuning the decision threshold, and estimating water surface area.",
     ],
     contribution: [
       "Designed the experiment plan and diagnosed the baseline failure mode (high accuracy, very low recall) from confusion-matrix analysis.",
+      "Audited the data splits, found validation leakage, and designed a leak-free spatial-fold protocol for the ongoing experiments.",
       "Implemented the model factory, loss functions, training loop, evaluation and ONNX export scripts.",
       "Published versioned checkpoints to Hugging Face and pinned the app to a specific Hub revision with SHA-256 verification on download.",
       "Built input validation that rejects ordinary photographs and distinguishes GeoTIFF-referenced area estimates from nominal 10 m/pixel approximations.",
@@ -95,7 +98,7 @@ export const projects: Project[] = [
     decisions: [
       { title: "Optimise for recall, not accuracy", detail: "Tversky-family losses weight false negatives more heavily than false positives (α = 0.3, β = 0.7), directly targeting the missed-water failure mode." },
       { title: "Benchmark several architectures, keep one champion", detail: "Running four decoders under the same protocol showed FPN’s multi-scale lateral connections recovering the most water — it became the default model." },
-      { title: "Calibrate on validation only", detail: "The alternative threshold (τ = 0.60) was chosen on the validation split and then frozen, so test results are not tuned to the test set." },
+      { title: "Audit the evaluation, not just the model", detail: "A later audit found the original validation tiles overlap the training tiles (all are windows of one scene), so they could not fairly rank models or pick thresholds. I am re-running experiments on four leak-free spatial folds, keeping the second scene for a single final test." },
       { title: "Two inference engines with parity checks", detail: "Every model is exported to ONNX and checked for mask agreement against PyTorch, giving a lighter CPU runtime without changing outputs." },
       { title: "Refuse to guess", detail: "The app never runs with unverified or random weights, and labels area estimates as approximate when imagery has no geospatial tags." },
     ],
@@ -103,7 +106,13 @@ export const projects: Project[] = [
       "Champion FPN + Focal-Tversky model: 91.56% pixel accuracy, 75.81% water precision, 54.24% water recall, micro Dice 0.6323, micro IoU 0.4624.",
       "Relative to the UNet++ baseline, water recall rose by 24.5 percentage points and false-negative pixels fell from 332,710 to 216,760.",
       "All four models run under both PyTorch and ONNX Runtime with matching masks on the repository’s parity tiles.",
-      "Limitations are documented in the repository: regional dataset, RGB-only optical input (no SAR or SWIR bands), and nominal area estimates without GeoTIFF metadata.",
+    ],
+    limitations: [
+      "The dataset covers specific regions; generalisation to unseen geographies is not claimed without fine-tuning.",
+      "RGB optical input only — cloud, haze and sun glint degrade results. Operational systems pair optical imagery with SAR (Sentinel-1) or SWIR-based indices such as MNDWI.",
+      "Area in km² assumes the nominal 10 m Sentinel-2 pixel unless the upload carries GeoTIFF scale tags.",
+      "Only two independent scenes exist in the data: one for training (cut into overlapping tiles) and one for testing — so no broad geographic generalisation is claimed.",
+      "Recall of 54% means almost half of water pixels are still missed on the test scene; in an earlier analysis, none of 37 water bodies smaller than 50 px were detected.",
     ],
     figures: [
       {
@@ -128,8 +137,8 @@ export const projects: Project[] = [
     ],
   },
   {
-    slug: "documind-ai",
-    name: "DocuMind AI",
+    slug: "askpdf",
+    name: "AskPDF",
     kind: "LLM application · RAG",
     tagline: "Grounded question answering over PDFs, with page-level citations.",
     summary:
@@ -197,76 +206,16 @@ export const projects: Project[] = [
     outcomes: [
       "Deployed and publicly reachable on Render (health endpoint verified 2026-11-30).",
       "On the repository’s evaluation set, hybrid reranking raised Recall@5 from 57.1% to 100% with MRR 0.905 and 100% page-attribution accuracy.",
-      "Known limits are documented in the repository, including context-window constraints and CPU latency (~17 s mean end-to-end with a local 8B model).",
+    ],
+    limitations: [
+      "The retrieval benchmark is small — ground truth built from two documents — so it guards against regressions rather than proving general accuracy.",
+      "Mean end-to-end latency was ~17 s on CPU with a local 8B model; the hosted Groq path is faster but depends on a third-party API.",
+      "Uploads are admin-only (header key), so public visitors can query existing documents but not add their own.",
+      "Free-tier hosting sleeps when idle, so the first request after a pause is slow.",
     ],
     pending: [
-      "Naming: the repo safalyareddy/documind-ai was renamed to safalyareddy/askpdf and its README brands the product “AskPDF”. Pick one name for both the portfolio and the repo.",
       "The repo’s homepage field points to askpdf-omega.vercel.app (an older Vercel frontend); the README now says everything is served from Render. Update or remove the homepage field.",
       "Uploads are admin-only (X-Admin-Key). Consider a public demo document so recruiters can try it without a key.",
-    ],
-  },
-  {
-    slug: "hashmetrik",
-    name: "HashMetrik",
-    kind: "Company · Full-stack product",
-    tagline: "The digital marketing agency I co-founded — and the platform it runs on.",
-    summary:
-      "HashMetrik is a digital marketing agency I co-founded. Beyond building the business with my co-founder and serving 13 customers, I built its web platform: a React and TanStack Start site with a multi-step consultation-booking flow and a server-side lead pipeline into Firestore and email.",
-    role: "Co-founder & technical developer — business, client work and the entire web platform",
-    links: [],
-    stack: [
-      "React 19",
-      "TypeScript",
-      "TanStack Start",
-      "TanStack Router",
-      "Vite",
-      "Tailwind CSS",
-      "Radix UI",
-      "Framer Motion",
-      "Firebase Admin SDK",
-      "Cloud Firestore",
-      "Zod",
-      "Nodemailer",
-    ],
-    metrics: [
-      { value: "13", label: "customers served" },
-    ],
-    problem: [
-      "A new agency has to earn trust before it has a track record. It needs a credible web presence, a frictionless way for prospects to book a consultation, and a reliable record of every inbound lead.",
-      "Running the company also meant making the technical calls a client would not see: where data lives, who can read it, and what happens when a downstream service fails.",
-    ],
-    built: [
-      "The agency’s marketing site: service positioning, a multi-step consultation booking wizard (/book), a contact page, and a link-in-bio page (/links) for social channels.",
-      "A lead pipeline: both forms call one TanStack Start server function that validates input with Zod, writes the lead to Firestore through the Firebase Admin SDK, and sends an email notification with Nodemailer.",
-      "Firestore security rules that allow only validated lead creation from the browser and deny every client read, update and delete — privileged access stays on the server.",
-      "SEO and PWA basics: sitemap, robots.txt, web manifest and app icons.",
-    ],
-    contribution: [
-      "Co-founded the agency and worked directly with its 13 customers.",
-      "Owned the full technical stack: architecture, UI, server functions, data model, security rules and deployment.",
-      "Migrated the backend from Supabase to Firebase, removing unused authentication scaffolding instead of porting it, and documented the migration.",
-      "Designed failure isolation in the lead flow so an email outage never loses a Firestore write, and a Firestore error does not block the notification.",
-    ],
-    architecture: [
-      { title: "Client", detail: "React 19 + TanStack Router file-based routes, Tailwind CSS with Radix UI primitives, react-hook-form for the booking and contact forms." },
-      { title: "Server function", detail: "submitLead (TanStack Start createServerFn, POST) validates the payload against a Zod schema with length limits." },
-      { title: "Persistence", detail: "Firebase Admin SDK writes to a leads collection with a server timestamp; client-side rules deny all reads." },
-      { title: "Notification", detail: "Nodemailer sends a lead email; each step is wrapped independently so one failure does not cancel the other." },
-    ],
-    decisions: [
-      { title: "Server-side writes only", detail: "Routing lead writes through the Admin SDK keeps credentials off the client and lets the security rules be close to deny-all." },
-      { title: "Validate twice", detail: "Zod validates on the server function and Firestore rules re-check field types and lengths, so neither layer trusts the other." },
-      { title: "Delete dead code during migration", detail: "The Supabase admin/auth scaffolding had no UI using it, so it was removed rather than re-implemented on Firebase." },
-    ],
-    outcomes: [
-      "The agency has served 13 customers.",
-      "Prospects can book a consultation or send an enquiry, and every submission is stored and emailed to the team.",
-    ],
-    pending: [
-      "Confirm the official domain. hashmetrik.in currently serves a Next.js site on Vercel with matching branding (and info@hashmetrik.in), while hashmetrik.com serves a WordPress site — and your TanStack repo’s sitemap points to hashmetrik.com.",
-      "Confirm which codebase powers the live site: the private TanStack Start repo, or a newer Next.js version. Update the stack list to match.",
-      "Add your founding date, your co-founder’s name/link (with their consent), and the services you personally delivered for clients.",
-      "Add client-approved outcomes or testimonials only with written permission.",
     ],
   },
 ];

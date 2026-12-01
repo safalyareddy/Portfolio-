@@ -15,7 +15,7 @@ Built with **React 19, TypeScript and Vite**, deployed as a static site on **Clo
 | Build | Vite |
 | Routing | React Router (`/`, `/projects/:slug`, 404) |
 | Styling | Hand-written CSS with design tokens (`src/styles/global.css`) |
-| Fonts | Inter, Instrument Serif (italic accents) and JetBrains Mono, self-hosted via Fontsource |
+| Fonts | Instrument Serif (display), Manrope (text), IBM Plex Mono (metadata) — self-hosted via Fontsource |
 | Hosting | Cloudflare Pages (free `*.pages.dev` subdomain) |
 
 No UI framework, no analytics, no trackers.
@@ -26,10 +26,12 @@ No UI framework, no analytics, no trackers.
 src/
   data/          ← all site content lives here
     site.ts      name, links, résumé, SEO defaults
-    projects.ts  flagship project case studies
-    profile.ts   about, experience, skills, education
-  components/    Layout (header, mobile menu, footer), ProjectCard, LeetCodeCard,
-                 SocialLinks, ResumeButton, ContactForm, Reveal, Pending, Icons
+    selected.ts  the three homepage project entries (GeoVision AI, ByteVault, AskPDF)
+    projects.ts  case-study content (GeoVision AI, AskPDF)
+    profile.ts   intro, experience, skills, leadership, certifications, education
+  components/    Layout (header, mobile menu, colophon), Diagrams (architecture,
+                 evidence strip, citation specimen), LeetCodeCard, SocialLinks,
+                 ResumeButton, ContactForm, Reveal/Line, Pending, Icons
   pages/         Home, ProjectPage, NotFound
   hooks/         useMeta, useReveal, useActiveSection, useResume
   styles/        global.css (tokens + all component styles)
@@ -42,8 +44,7 @@ docs/            content strategy + implementation brief
 All copy is in `src/data/`. Fields set to `null` are hidden or shown as a non-clickable "coming soon" state:
 
 - **Résumé:** put the PDF at `public/resume.pdf`. Nothing else to change: the site detects it and every Résumé button opens it.
-- **LinkedIn:** set `site.linkedin` in `src/data/site.ts`.
-- **LeetCode:** set `site.leetcode.username`, and optionally `stats` with your real counts from your profile.
+- **Profiles:** LinkedIn, LeetCode and CodeChef URLs live in `src/data/site.ts` (taken from the résumé's hyperlinks).
 
 Each project/experience entry may carry a `pending` list — notes about unconfirmed details.
 They render as dashed "To confirm · dev only" boxes in `npm run dev` and are **never rendered in production**.

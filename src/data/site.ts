@@ -13,8 +13,8 @@ export const site = {
   github: "https://github.com/safalyareddy",
   huggingface: "https://huggingface.co/safalya06",
 
-  /** TODO(owner): full LinkedIn profile URL, e.g. "https://www.linkedin.com/in/your-handle". */
-  linkedin: null as string | null,
+  /** From the hyperlink in the owner's résumé (tracking parameters removed). */
+  linkedin: "https://www.linkedin.com/in/safalya-c-08ba06279/" as string | null,
 
   /**
    * Résumé. Drop the PDF at `public/resume.pdf` — nothing else to change.
@@ -30,7 +30,7 @@ export const site = {
    * fetched or estimated. Leave a field null to show it as "—".
    */
   leetcode: {
-    username: null as string | null,
+    username: "safalya_06" as string | null,
     stats: null as null | {
       solved: number;
       easy: number;
@@ -41,17 +41,24 @@ export const site = {
     },
   },
 
+  /** From the hyperlink in the owner's résumé. */
+  codechef: "safalyareddy60" as string | null,
+
   seo: {
     title: "Safalya Chennuru — Software Engineer, Full-Stack & AI/ML",
     description:
-      "Software engineer and product builder at VIT Vellore. Satellite image segmentation with PyTorch, retrieval-augmented document Q&A with FastAPI and ChromaDB, and co-founder of the digital marketing agency HashMetrik.",
+      "Software engineering student at VIT Vellore building AI systems and full-stack products: satellite water segmentation in PyTorch, a self-healing distributed object store, and a retrieval-augmented PDF assistant. Co-founder and technical lead at HashMetrik.",
   },
 } as const;
 
-/** Primary navigation. Résumé is rendered separately as the lead button. */
+/** Primary navigation (in page order). Résumé is rendered separately. */
 export const nav = [
   { label: "Experience", id: "experience" },
+  { label: "Projects", id: "projects" },
+  { label: "Skills", id: "skills" },
+  { label: "Leadership", id: "leadership" },
   { label: "Contact", id: "contact" },
 ] as const;
 
 export const leetcodeUrl = (username: string) => `https://leetcode.com/u/${encodeURIComponent(username)}/`;
+export const codechefUrl = (username: string) => `https://www.codechef.com/users/${encodeURIComponent(username)}`;

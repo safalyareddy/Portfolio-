@@ -1,5 +1,8 @@
 # Portfolio content strategy
 
+> **Update 2026-12-01 — full redesign.** The site is now a single warm-ivory page in this order: Profile → Experience (HashMetrik, CentrePitch, Vastex) → Selected Projects (GeoVision AI, ByteVault, AskPDF) → Technical Skills & Coding Profiles → Leadership & Certifications → Contact. HashMetrik is no longer a project. It appears only in Experience, and `/projects/hashmetrik` redirects there. DocuMind is now AskPDF, and `/projects/documind-ai` redirects to `/projects/askpdf`. GeoVision metrics are labelled historical: `research/reports/01_AUDIT.md` found validation leakage, and spatial-fold experiments are in progress. Sections below describe the earlier version where they differ.
+
+
 _Last verified: 2026-11-30. The site's copy lives in `src/data/`; this document explains the choices, where each fact came from, and what still needs confirming._
 
 ---
@@ -78,7 +81,7 @@ Languages · Machine learning · LLM & retrieval · Frontend · Backend & data �
 
 ## 8. Education
 
-Vellore Institute of Technology (VIT), Vellore — Integrated M.Tech, Software Engineering, 2023–2028 — CGPA 8.39/10 (through semester 5).
+Vellore Institute of Technology (VIT), Vellore — Integrated M.Tech, Software Engineering, 2023–2028 — CGPA 8.47/10 (updated 2026-12-01).
 
 ## 9. Contact
 
@@ -86,22 +89,22 @@ Email (primary), GitHub, Hugging Face, LinkedIn (a non-clickable "Coming soon" r
 
 ## 10. Navigation & page structure
 
-Primary navigation is deliberately minimal: **Résumé · Experience · Contact**. Résumé comes first as the only filled (pink) button. Selected work stays on the homepage but has no nav item.
+Primary navigation is deliberately minimal: **Résumé · Experience · Contact**. Résumé comes first as the only outlined control. Selected work has no nav item; it's reached from the hero's **Contents** list.
 
 ```
 /                    Home
   hero               Name, role, intro, Résumé / Explore work / Get in touch
   #work              Selected work (3 project cards → case studies)
   #experience        Timeline                                  [nav]
-  #practice          LeetCode profile card + toolkit + education
+  #profile           Profile statement, education, LeetCode placeholder, capability map
   #contact           Email, profile links, form                [nav]
 /projects/geovision-ai
 /projects/documind-ai
 /projects/hashmetrik
 /*                   404
 ```
-- Desktop: Résumé, then Experience and Contact with a sliding pink underline that follows the section in view.
-- ≤760px: a compact Résumé button stays visible in the header next to a two-line hamburger. The hamburger opens a full-screen menu with Résumé, Experience and Contact.
+- Desktop: Résumé, then Experience and Contact. A pink dot marks the section in view.
+- ≤760px: the Résumé pill stays in the header next to a "Menu" toggle, which opens a full-screen serif index.
 - Résumé: when `public/resume.pdf` exists, every Résumé button opens it in a new tab. Otherwise the buttons open an email titled "Résumé request" (see `src/hooks/useResume.ts`).
 
 ## 11. SEO & metadata
