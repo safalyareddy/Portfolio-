@@ -34,7 +34,7 @@ export const experience: Experience[] = [
   {
     org: "HashMetrik",
     role: "Co-founder & Technical Lead",
-    link: { label: "Company website", href: "https://hashmetrik.com" },
+    link: { label: "Company website", href: "https://www.hashmetrik.in" },
     period: null,
     type: "Co-founded",
     summary:
@@ -48,7 +48,7 @@ export const experience: Experience[] = [
     pending: [
       "Add start date (and end date if applicable).",
       "Confirm the 13-customer figure is current.",
-      "hashmetrik.com (linked, per owner) is a WordPress/Elementor site with no /book flow — the TanStack Start platform described above is not what it serves. Consider whether the bullets or the link should change.",
+      "hashmetrik.in (linked) has the /book and /contact flows described above; its pages are served by Next.js while the bullets name TanStack Start — confirm which stack is current.",
     ],
   },
   {
