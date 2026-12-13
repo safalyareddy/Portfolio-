@@ -7,7 +7,7 @@
  *  ByteVault    — ByteVault- repo: README.md, docs/benchmark-report.md, docs/implementation-status.md
  *  AskPDF       — askpdf repo: core/*.py, EVALUATION_REPORT.md; live /health returned 200
  */
-export type Link = { label: string; href: string };
+export type Link = { label: string; href: string; live?: boolean };
 export type Selected = {
   n: string;
   slug: string;
@@ -38,6 +38,7 @@ export const selected: Selected[] = [
     ],
     stack: ["PyTorch", "segmentation-models-pytorch", "Hugging Face", "ONNX Runtime", "Streamlit", "Docker"],
     links: [
+      { label: "Live app", href: "https://ai-geovision.streamlit.app/", live: true },
       { label: "GitHub", href: "https://github.com/safalyareddy/GEOVISION_AI" },
       { label: "Model weights", href: "https://huggingface.co/safalya06/geovision-water-segmentation-models" },
     ],
@@ -91,7 +92,7 @@ export const selected: Selected[] = [
     ],
     stack: ["Python", "FastAPI", "ChromaDB", "Sentence Transformers", "Groq", "Ollama", "Docker"],
     links: [
-      { label: "Live app", href: "https://documind-ai-ddt8.onrender.com" },
+      { label: "Live app", href: "https://askpdf-omega.vercel.app/", live: true },
       { label: "GitHub", href: "https://github.com/safalyareddy/askpdf" },
     ],
     caseStudy: "/projects/askpdf",

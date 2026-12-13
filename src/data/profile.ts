@@ -15,6 +15,8 @@ export type Experience = {
   summary: string;
   points: string[];
   stack: string[];
+  /** Public link for the role (company or client website). */
+  link?: { label: string; href: string };
   pending?: string[];
 };
 
@@ -32,6 +34,7 @@ export const experience: Experience[] = [
   {
     org: "HashMetrik",
     role: "Co-founder & Technical Lead",
+    link: { label: "Company website", href: "https://hashmetrik.com" },
     period: null,
     type: "Co-founded",
     summary:
@@ -45,7 +48,7 @@ export const experience: Experience[] = [
     pending: [
       "Add start date (and end date if applicable).",
       "Confirm the 13-customer figure is current.",
-      "Add the official website link once the domain is confirmed (hashmetrik.in vs hashmetrik.com).",
+      "hashmetrik.com (linked, per owner) is a WordPress/Elementor site with no /book flow — the TanStack Start platform described above is not what it serves. Consider whether the bullets or the link should change.",
     ],
   },
   {
@@ -68,15 +71,18 @@ export const experience: Experience[] = [
     ],
   },
   {
-    org: "Vastex",
+    org: "Vastex Cleaning Services",
+    orgNote: "Melbourne",
     role: "Freelance Developer",
     period: null,
     type: "Freelance",
-    summary: "Built a website for Vastex as an independent freelance engagement.",
+    summary:
+      "Built the website for Vastex Cleaning Services, a Melbourne brick-cleaning business that serves builders and developers, as an independent freelance engagement.",
     points: [],
-    stack: [],
+    stack: ["Next.js"],
+    link: { label: "vastexservices.com", href: "https://www.vastexservices.com" },
     pending: [
-      "No Vastex records were found on disk, in your GitHub repositories or in your résumé. Add: what the site does, your responsibilities, the stack, dates, and the live URL (with the client’s permission).",
+      "Add dates and 2–3 bullets on what you built (pages, quote flow, SEO, deployment) — only what is true. Stack shows Next.js because the live site is built with it.",
     ],
   },
 ];

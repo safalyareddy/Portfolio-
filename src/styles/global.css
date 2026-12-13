@@ -924,8 +924,37 @@ html:not(.js) .xp-rail::after {
   background: var(--rule-3);
 }
 .xp-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--s-3) var(--s-4);
+}
+.xp-head-text {
   display: grid;
   gap: 4px;
+}
+.xp-link {
+  flex: none;
+  margin-top: 2px;
+}
+/* Live-app button: the one link per project that opens the running product */
+.p-links {
+  align-items: center;
+}
+.live-btn {
+  gap: 8px;
+}
+.live-dot {
+  position: relative;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #4ade80;
+  box-shadow: 0 0 0 3px rgb(74 222 128 / 0.18);
+}
+.live-btn:hover .live-dot {
+  box-shadow: 0 0 0 3px rgb(11 13 16 / 0.25);
 }
 .xp-role {
   color: var(--accent);

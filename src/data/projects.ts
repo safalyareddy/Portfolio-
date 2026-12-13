@@ -44,8 +44,7 @@ export const projects: Project[] = [
       "A PyTorch platform that trains, benchmarks and serves four semantic-segmentation architectures for detecting water bodies in Sentinel-2 tiles — with recall-focused losses for heavy class imbalance, verified checkpoints on Hugging Face, and a Streamlit app for interactive inference.",
     role: "Sole developer — data pipeline, modelling, evaluation, packaging and deployment",
     links: [
-      // Re-add once the Streamlit app is back up:
-      // { label: "Live app", href: "https://ai-geovision.streamlit.app/" },
+      { label: "Live app", href: "https://ai-geovision.streamlit.app/" },
       { label: "GitHub", href: "https://github.com/safalyareddy/GEOVISION_AI" },
       { label: "Model weights", href: "https://huggingface.co/safalya06/geovision-water-segmentation-models" },
     ],
@@ -132,7 +131,6 @@ export const projects: Project[] = [
       },
     ],
     pending: [
-      "Live app is DOWN as of 2026-11-30: ai-geovision.streamlit.app shows “This app has gone over its resource limits” (memory). The link is hidden until fixed — e.g. load only the champion model by default, or use the ONNX engine, then re-enable the link above.",
       "Your older résumé quotes IoU 0.72 / Dice 0.84 from an earlier TensorFlow version. The current repo reports different metrics on a different protocol; use only the current numbers.",
     ],
   },
@@ -145,7 +143,7 @@ export const projects: Project[] = [
       "A retrieval-augmented generation service built with FastAPI and ChromaDB. It ingests PDFs page by page, embeds them with BGE-small, retrieves with hybrid dense + lexical reranking, and answers only from retrieved evidence — citing both the PDF page and the printed page number.",
     role: "Sole developer — ingestion, retrieval, generation, API, security and deployment",
     links: [
-      { label: "Live app", href: "https://documind-ai-ddt8.onrender.com" },
+      { label: "Live app", href: "https://askpdf-omega.vercel.app/" },
       { label: "GitHub", href: "https://github.com/safalyareddy/askpdf" },
     ],
     stack: [
@@ -204,7 +202,7 @@ export const projects: Project[] = [
       { title: "Refuse rather than guess", detail: "When retrieved evidence does not support an answer, the generator returns a refusal instead of synthesising one." },
     ],
     outcomes: [
-      "Deployed and publicly reachable on Render (health endpoint verified 2026-11-30).",
+      "Live at askpdf-omega.vercel.app (verified 2026-12-13); the API is served from Render.",
       "On the repository’s evaluation set, hybrid reranking raised Recall@5 from 57.1% to 100% with MRR 0.905 and 100% page-attribution accuracy.",
     ],
     limitations: [
@@ -214,7 +212,6 @@ export const projects: Project[] = [
       "Free-tier hosting sleeps when idle, so the first request after a pause is slow.",
     ],
     pending: [
-      "The repo’s homepage field points to askpdf-omega.vercel.app (an older Vercel frontend); the README now says everything is served from Render. Update or remove the homepage field.",
       "Uploads are admin-only (X-Admin-Key). Consider a public demo document so recruiters can try it without a key.",
     ],
   },

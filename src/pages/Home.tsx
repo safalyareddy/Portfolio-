@@ -132,11 +132,20 @@ function Experience() {
               </div>
               <article className="xp-card" aria-label={`${e.role}, ${e.org}`} data-spot>
                 <header className="xp-head">
-                  <h3 className="xp-role">{e.role}</h3>
-                  <p className="xp-org">
-                    {e.org}
-                    {e.orgNote && <span>{e.orgNote}</span>}
-                  </p>
+                  <div className="xp-head-text">
+                    <h3 className="xp-role">{e.role}</h3>
+                    <p className="xp-org">
+                      {e.org}
+                      {e.orgNote && <span>{e.orgNote}</span>}
+                    </p>
+                  </div>
+                  {e.link && (
+                    <a className="btn btn-sm xp-link" href={e.link.href} target="_blank" rel="noreferrer">
+                      {e.link.label}
+                      <ArrowUpRight />
+                      <span className="sr-only"> for {e.org} (opens in a new tab)</span>
+                    </a>
+                  )}
                 </header>
                 <p className="xp-summary">{e.summary}</p>
                 {e.points.length > 0 && (
@@ -272,19 +281,31 @@ function Projects() {
                   ))}
                 </p>
                 <div className="p-links">
+                  {p.links
+                    .filter((l) => l.live)
+                    .map((l) => (
+                      <a key={l.href} className="btn btn-sm live-btn" href={l.href} target="_blank" rel="noreferrer">
+                        <span className="live-dot" aria-hidden="true" />
+                        {l.label}
+                        <ArrowUpRight />
+                        <span className="sr-only"> for {p.name} (opens in a new tab)</span>
+                      </a>
+                    ))}
                   {p.caseStudy && (
                     <Link className="alink" to={p.caseStudy}>
                       <span>Case study</span>
                       <ArrowRight />
                     </Link>
                   )}
-                  {p.links.map((l) => (
-                    <a key={l.href} className="alink soft" href={l.href} target="_blank" rel="noreferrer">
-                      <span>{l.label}</span>
-                      <ArrowUpRight />
-                      <span className="sr-only"> for {p.name} (opens in a new tab)</span>
-                    </a>
-                  ))}
+                  {p.links
+                    .filter((l) => !l.live)
+                    .map((l) => (
+                      <a key={l.href} className="alink soft" href={l.href} target="_blank" rel="noreferrer">
+                        <span>{l.label}</span>
+                        <ArrowUpRight />
+                        <span className="sr-only"> for {p.name} (opens in a new tab)</span>
+                      </a>
+                    ))}
                 </div>
               </div>
               <div className="c-aside">
